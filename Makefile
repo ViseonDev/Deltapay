@@ -8,3 +8,11 @@ race:
 
 vet:
 	go vet ./...
+
+FUZZTIME ?= 30s
+
+.PHONY: fuzz
+fuzz:
+	go test ./money -run='^$$' -fuzz=FuzzAllocateSumsToTotal -fuzztime=$(FUZZTIME)
+	go test ./money -run='^$$' -fuzz=FuzzSplitIsFair -fuzztime=$(FUZZTIME)
+	go test ./money -run='^$$' -fuzz=FuzzParseRoundTrip -fuzztime=$(FUZZTIME)
