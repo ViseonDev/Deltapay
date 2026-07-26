@@ -1,3 +1,17 @@
+// Package money provides exact monetary amounts as int64 minor units.
+//
+// An [Amount] is a count of minor units plus a [Currency]; 1050 EUR is 10.50 EUR.
+// There are no floats anywhere: arithmetic is checked and returns [ErrOverflow]
+// instead of wrapping, and mixing currencies returns [ErrCurrencyMismatch].
+//
+// [Amount.Split] and [Amount.Allocate] never lose a minor unit: the parts always
+// sum to the total, and any remainder is handed out one unit at a time from the
+// first part.
+//
+// Parsing and formatting follow the ISO 4217 exponent of the currency. Extra
+// precision is an error, never a silent rounding:
+//
+//	money.Parse("10.505", money.EUR) // money.invalid_format
 package money
 
 import "math"

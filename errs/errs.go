@@ -1,4 +1,12 @@
 // Package errs provides typed errors with stable, machine-readable codes.
+//
+// Every goledger package returns *[Error] values whose [Code] has the form
+// "<package>.<snake_case>", for example "ledger.insufficient_funds". Codes are
+// part of the public API: they are never renamed or reused once released.
+//
+// Packages declare their codes as sentinels so callers match with errors.Is,
+// which compares codes, not pointers. A sentinel refined with [Error.With] or
+// wrapped with fmt.Errorf still matches.
 package errs
 
 import "errors"
