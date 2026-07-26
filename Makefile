@@ -16,3 +16,7 @@ fuzz:
 	go test ./money -run='^$$' -fuzz=FuzzAllocateSumsToTotal -fuzztime=$(FUZZTIME)
 	go test ./money -run='^$$' -fuzz=FuzzSplitIsFair -fuzztime=$(FUZZTIME)
 	go test ./money -run='^$$' -fuzz=FuzzParseRoundTrip -fuzztime=$(FUZZTIME)
+
+.PHONY: lint
+lint:
+	golangci-lint run
