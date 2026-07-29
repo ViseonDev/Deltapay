@@ -8,7 +8,7 @@ goledger is a toolkit, not a service: import only the packages you need.
 
 | Package | Purpose | Status |
 |---|---|---|
-| `money` | Exact amounts (int64 minor units), split, allocate | in progress |
+| `money` | Exact amounts (int64 minor units), split, allocate | done |
 | `errs` | Typed errors with stable codes | done |
 | `idempotency` | Idempotency keys for write APIs | planned |
 | `outbox` | Transactional outbox, at-least-once delivery | planned |
