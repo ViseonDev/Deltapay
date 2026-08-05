@@ -3,16 +3,9 @@ package pgtest
 import (
 	"context"
 	"testing"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func TestMain(m *testing.M) {
-	Main(m, func(ctx context.Context, db *pgxpool.Pool) error {
-		_, err := db.Exec(ctx, `CREATE TABLE gl_probe (id int PRIMARY KEY)`)
-		return err
-	})
-}
+func TestMain(m *testing.M) { Main(m, Exec(`CREATE TABLE gl_probe (id int PRIMARY KEY)`)) }
 
 func TestTemplateIsCloned(t *testing.T) {
 	db := New(t)

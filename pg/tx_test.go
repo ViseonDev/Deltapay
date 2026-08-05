@@ -14,11 +14,8 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	pgtest.Main(m, func(ctx context.Context, db *pgxpool.Pool) error {
-		_, err := db.Exec(ctx, `CREATE TABLE gl_counter (id int PRIMARY KEY, n int NOT NULL);
-			INSERT INTO gl_counter VALUES (1, 0)`)
-		return err
-	})
+	pgtest.Main(m, pgtest.Exec(`CREATE TABLE gl_counter (id int PRIMARY KEY, n int NOT NULL);
+		INSERT INTO gl_counter VALUES (1, 0)`))
 }
 
 func TestWithTxCommitsAndRollsBack(t *testing.T) {

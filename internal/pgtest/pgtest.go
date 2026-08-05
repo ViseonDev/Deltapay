@@ -26,6 +26,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ViseonDev/GOLedger/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
@@ -40,8 +41,23 @@ const EnvURL = "GOLEDGER_TEST_DATABASE_URL"
 // Image is the Postgres image used when no server URL is given.
 const Image = "postgres:17-alpine"
 
-// SetupFunc prepares the template database, typically by running migrations.
-type SetupFunc func(ctx context.Context, db *pgxpool.Pool) error
+// SetupFunc prepares the template database, typically migrations.Up.
+type SetupFunc func(ctx context.Context, db pg.Beginner) error
+
+// Exec returns a SetupFunc that runs sql in one transaction.
+func Exec(sql string) SetupFunc {
+	return func(ctx context.Context, db pg.Beginner) error {
+		tx, err := db.Begin(ctx)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = tx.Rollback(ctx) }()
+		if _, err := tx.Exec(ctx, sql); err != nil {
+			return err
+		}
+		return tx.Commit(ctx)
+	}
+}
 
 type server struct {
 	adminURL string // connection to the maintenance database
