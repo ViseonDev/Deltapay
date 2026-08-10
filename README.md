@@ -10,7 +10,7 @@ goledger is a toolkit, not a service: import only the packages you need.
 |---|---|---|
 | `money` | Exact amounts (int64 minor units), split, allocate | done |
 | `errs` | Typed errors with stable codes | done |
-| `idempotency` | Idempotency keys for write APIs | planned |
+| `idempotency` | Idempotency keys for write APIs | done |
 | `outbox` | Transactional outbox, at-least-once delivery | planned |
 | `ledger` | Double-entry ledger, wallets, reversals | planned |
 | `webhooks` | Inbound verification, outbound delivery | planned |
