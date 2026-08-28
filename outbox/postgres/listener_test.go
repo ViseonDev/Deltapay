@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/internal/pgtest"
-	"github.com/ViseonDev/GOLedger/outbox"
+	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
+	"github.com/ViseonDev/GoPaymentFramework/outbox"
 )
 
 func TestListenerWakesWorker(t *testing.T) {

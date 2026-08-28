@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/internal/backoff"
-	"github.com/ViseonDev/GOLedger/internal/clock"
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
+	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 )
 
 // Notifier wakes a worker when new events may be available.

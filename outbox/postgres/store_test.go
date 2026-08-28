@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/internal/clock"
-	"github.com/ViseonDev/GOLedger/internal/pgtest"
-	"github.com/ViseonDev/GOLedger/migrations"
-	"github.com/ViseonDev/GOLedger/outbox"
+	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
+	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
+	"github.com/ViseonDev/GoPaymentFramework/migrations"
+	"github.com/ViseonDev/GoPaymentFramework/outbox"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

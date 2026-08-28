@@ -1,5 +1,5 @@
 -- Transactional outbox.
-CREATE TABLE gl_outbox (
+CREATE TABLE gpf_outbox (
     id             uuid        PRIMARY KEY,
     seq            bigint      GENERATED ALWAYS AS IDENTITY UNIQUE,
     topic          text        NOT NULL,
@@ -21,12 +21,12 @@ CREATE TABLE gl_outbox (
 );
 
 -- Claim scan: undelivered events in sequence order.
-CREATE INDEX gl_outbox_undelivered_idx ON gl_outbox (seq)
+CREATE INDEX gpf_outbox_undelivered_idx ON gpf_outbox (seq)
     WHERE status IN ('pending', 'in_flight');
 
 -- Ordering check: earlier undelivered events of the same aggregate.
-CREATE INDEX gl_outbox_ordering_idx ON gl_outbox (ordering_key, seq)
+CREATE INDEX gpf_outbox_ordering_idx ON gpf_outbox (ordering_key, seq)
     WHERE status IN ('pending', 'in_flight');
 
-CREATE INDEX gl_outbox_delivered_idx ON gl_outbox (delivered_at)
+CREATE INDEX gpf_outbox_delivered_idx ON gpf_outbox (delivered_at)
     WHERE status = 'delivered';

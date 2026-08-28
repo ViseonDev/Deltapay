@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/internal/backoff"
-	"github.com/ViseonDev/GOLedger/internal/clock"
-	"github.com/ViseonDev/GOLedger/internal/pgtest"
-	"github.com/ViseonDev/GOLedger/outbox"
+	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
+	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
+	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
+	"github.com/ViseonDev/GoPaymentFramework/outbox"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -19,7 +19,7 @@ func status(t *testing.T, db *pgxpool.Pool, id string) (string, int) {
 	t.Helper()
 	var s string
 	var attempts int
-	if err := db.QueryRow(context.Background(), `SELECT status, attempts FROM gl_outbox WHERE id = $1`, id).Scan(&s, &attempts); err != nil {
+	if err := db.QueryRow(context.Background(), `SELECT status, attempts FROM gpf_outbox WHERE id = $1`, id).Scan(&s, &attempts); err != nil {
 		t.Fatal(err)
 	}
 	return s, attempts
@@ -117,7 +117,7 @@ func TestWorkersPreserveOrderPerAggregate(t *testing.T) {
 
 	for ctx.Err() == nil {
 		var pending int
-		if err := db.QueryRow(ctx, `SELECT count(*) FROM gl_outbox WHERE status <> 'delivered'`).Scan(&pending); err != nil {
+		if err := db.QueryRow(ctx, `SELECT count(*) FROM gpf_outbox WHERE status <> 'delivered'`).Scan(&pending); err != nil {
 			t.Fatal(err)
 		}
 		if pending == 0 {

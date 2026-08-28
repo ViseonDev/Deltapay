@@ -1,4 +1,4 @@
-module github.com/ViseonDev/GOLedger
+module github.com/ViseonDev/GoPaymentFramework
 
 go 1.26.0
 

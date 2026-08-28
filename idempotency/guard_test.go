@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/internal/clock"
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 )
 
 // memStore is an in-memory Store for Guard logic tests. Locks are held until unlock.

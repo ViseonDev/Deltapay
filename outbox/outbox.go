@@ -15,10 +15,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/errs"
-	"github.com/ViseonDev/GOLedger/internal/clock"
-	"github.com/ViseonDev/GOLedger/internal/id"
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
+	"github.com/ViseonDev/GoPaymentFramework/internal/id"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 )
 
 // Error codes returned by this package.

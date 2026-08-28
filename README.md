@@ -1,10 +1,10 @@
-# GOLedger
+# GoPaymentFramework
 
 Building blocks for payment and fintech backends in Go.
 
 > Status: early development (pre v0.1). APIs will change.
 
-goledger is a toolkit, not a service: import only the packages you need.
+gpf is a toolkit, not a service: import only the packages you need.
 
 | Package | Purpose | Status |
 |---|---|---|

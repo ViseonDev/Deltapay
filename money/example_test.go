@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/ViseonDev/GOLedger/money"
+	"github.com/ViseonDev/GoPaymentFramework/money"
 )
 
 func Example() {

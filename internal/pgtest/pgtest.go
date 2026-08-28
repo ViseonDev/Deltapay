@@ -1,7 +1,7 @@
 // Package pgtest gives tests a real Postgres database.
 //
 // One server is started per test binary (testcontainers, or the server in
-// GOLEDGER_TEST_DATABASE_URL). Setup runs once on a template database; each
+// GPF_TEST_DATABASE_URL). Setup runs once on a template database; each
 // call to New clones that template into a fresh database, so tests are isolated
 // and can run in parallel.
 //
@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/testcontainers/testcontainers-go"
@@ -36,7 +36,7 @@ import (
 
 // EnvURL names the variable that points tests at an existing server.
 // The role needs CREATEDB.
-const EnvURL = "GOLEDGER_TEST_DATABASE_URL"
+const EnvURL = "GPF_TEST_DATABASE_URL"
 
 // Image is the Postgres image used when no server URL is given.
 const Image = "postgres:17-alpine"
@@ -100,7 +100,7 @@ func New(t testing.TB) *pgxpool.Pool {
 		t.Skipf("pgtest: no Postgres available: %v", srv.err)
 	}
 	ctx := context.Background()
-	name := "gl_t_" + randomSuffix()
+	name := "gpf_t_" + randomSuffix()
 
 	srv.mu.Lock()
 	err := exec(ctx, srv.adminURL, fmt.Sprintf("CREATE DATABASE %s TEMPLATE %s", name, srv.template))
@@ -151,7 +151,7 @@ func (s *server) start(ctx context.Context, setup SetupFunc) (func(), error) {
 		}
 	}
 
-	s.template = "gl_tpl_" + randomSuffix()
+	s.template = "gpf_tpl_" + randomSuffix()
 	if err := exec(ctx, s.adminURL, "CREATE DATABASE "+s.template); err != nil {
 		return stopContainer, fmt.Errorf("create template: %w", err)
 	}

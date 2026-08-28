@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/ViseonDev/GOLedger/errs"
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 	"github.com/jackc/pgx/v5"
 )
 

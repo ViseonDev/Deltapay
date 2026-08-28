@@ -7,7 +7,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ViseonDev/GOLedger/internal/pgtest"
+	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
 )
 
 func TestMain(m *testing.M) { pgtest.Main(m, nil) }

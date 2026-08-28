@@ -1,6 +1,6 @@
 package money
 
-import "github.com/ViseonDev/GOLedger/errs"
+import "github.com/ViseonDev/GoPaymentFramework/errs"
 
 // Error codes returned by this package.
 var (

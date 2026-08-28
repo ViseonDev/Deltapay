@@ -1,6 +1,6 @@
 // Package postgres implements idempotency.Store on Postgres.
 //
-// The schema is in github.com/ViseonDev/GOLedger/migrations (gl_idempotency_keys).
+// The schema is in github.com/ViseonDev/GoPaymentFramework/migrations (gpf_idempotency_keys).
 package postgres
 
 import (
@@ -12,8 +12,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GOLedger/idempotency"
-	"github.com/ViseonDev/GOLedger/pg"
+	"github.com/ViseonDev/GoPaymentFramework/idempotency"
+	"github.com/ViseonDev/GoPaymentFramework/pg"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -38,7 +38,7 @@ func (Store) Get(ctx context.Context, tx pg.DBTX, scope, key string, now time.Ti
 	var headers []byte
 	err := tx.QueryRow(ctx, `
 		SELECT fingerprint, status_code, headers, body, created_at, expires_at
-		FROM gl_idempotency_keys
+		FROM gpf_idempotency_keys
 		WHERE scope = $1 AND key = $2 AND expires_at > $3`, scope, key, now).
 		Scan(&rec.Fingerprint, &rec.Response.StatusCode, &headers, &rec.Response.Body, &rec.CreatedAt, &rec.ExpiresAt)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -68,7 +68,7 @@ func (Store) Save(ctx context.Context, tx pg.DBTX, rec idempotency.Record) error
 		body = []byte{}
 	}
 	tag, err := tx.Exec(ctx, `
-		INSERT INTO gl_idempotency_keys
+		INSERT INTO gpf_idempotency_keys
 			(scope, key, fingerprint, status_code, headers, body, created_at, expires_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 		ON CONFLICT (scope, key) DO UPDATE SET
@@ -78,7 +78,7 @@ func (Store) Save(ctx context.Context, tx pg.DBTX, rec idempotency.Record) error
 			body        = EXCLUDED.body,
 			created_at  = EXCLUDED.created_at,
 			expires_at  = EXCLUDED.expires_at
-		WHERE gl_idempotency_keys.expires_at <= EXCLUDED.created_at`,
+		WHERE gpf_idempotency_keys.expires_at <= EXCLUDED.created_at`,
 		rec.Scope, rec.Key, rec.Fingerprint, rec.Response.StatusCode, headers, body, rec.CreatedAt, rec.ExpiresAt)
 	if err != nil {
 		return pg.MapError(err)
@@ -92,9 +92,9 @@ func (Store) Save(ctx context.Context, tx pg.DBTX, rec idempotency.Record) error
 // Purge deletes up to limit records expired at now.
 func (Store) Purge(ctx context.Context, db pg.DBTX, now time.Time, limit int) (int64, error) {
 	tag, err := db.Exec(ctx, `
-		DELETE FROM gl_idempotency_keys
+		DELETE FROM gpf_idempotency_keys
 		WHERE (scope, key) IN (
-			SELECT scope, key FROM gl_idempotency_keys
+			SELECT scope, key FROM gpf_idempotency_keys
 			WHERE expires_at <= $1
 			ORDER BY expires_at
 			LIMIT $2

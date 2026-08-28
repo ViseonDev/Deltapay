@@ -3,7 +3,7 @@ package pg
 import (
 	"errors"
 
-	"github.com/ViseonDev/GOLedger/errs"
+	"github.com/ViseonDev/GoPaymentFramework/errs"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -19,7 +19,7 @@ var (
 	ErrNotFound         = errs.New("pg.not_found", "no rows")
 )
 
-// SQLSTATE codes used by goledger.
+// SQLSTATE codes used by gpf.
 const (
 	codeUniqueViolation      = "23505"
 	codeForeignKeyViolation  = "23503"
