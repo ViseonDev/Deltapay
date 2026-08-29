@@ -2,7 +2,7 @@
 
 Building blocks for payment and fintech backends in Go.
 
-> Status: early development (pre v0.1). APIs will change.
+> Status: v0.1. APIs may still change before v1.0.
 
 gpf is a toolkit, not a service: import only the packages you need.
 
@@ -11,7 +11,7 @@ gpf is a toolkit, not a service: import only the packages you need.
 | `money` | Exact amounts (int64 minor units), split, allocate | done |
 | `errs` | Typed errors with stable codes | done |
 | `idempotency` | Idempotency keys for write APIs | done |
-| `outbox` | Transactional outbox, at-least-once delivery | planned |
+| `outbox` | Transactional outbox, at-least-once delivery | done |
 | `ledger` | Double-entry ledger, wallets, reversals | planned |
 | `webhooks` | Inbound verification, outbound delivery | planned |
 | `psp` | Payment provider interface + adapters | planned |
