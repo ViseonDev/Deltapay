@@ -199,6 +199,10 @@ func (l *Ledger) Reverse(ctx context.Context, tx pg.DBTX, transactionID string, 
 	if orig.ReversalOf != "" {
 		return Transaction{}, ErrCannotReverseReversal.With("transaction " + orig.ID + " is a reversal")
 	}
+	// nicer error than the unique index violation (which still catches races)
+	if orig.ReversedBy != "" {
+		return Transaction{}, ErrAlreadyReversed.With("transaction " + orig.ID + " was reversed by " + orig.ReversedBy)
+	}
 	ps := make([]Posting, len(orig.Entries))
 	for i, e := range orig.Entries {
 		ps[i] = Posting{AccountID: e.AccountID, Side: e.Side.Opposite(), Amount: e.Amount}

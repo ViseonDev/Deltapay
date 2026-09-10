@@ -204,9 +204,11 @@ func (Store) oneTransaction(ctx context.Context, db pg.DBTX, where string, arg a
 	var t ledger.Transaction
 	var meta []byte
 	err := db.QueryRow(ctx, `
-		SELECT id::text, COALESCE(external_id, ''), description, COALESCE(reversal_of::text, ''), metadata, effective_at, posted_at
-		FROM gpf_ledger_transactions WHERE `+where, arg).
-		Scan(&t.ID, &t.ExternalID, &t.Description, &t.ReversalOf, &meta, &t.EffectiveAt, &t.PostedAt)
+		SELECT t.id::text, COALESCE(t.external_id, ''), t.description, COALESCE(t.reversal_of::text, ''),
+			COALESCE((SELECT r.id::text FROM gpf_ledger_transactions r WHERE r.reversal_of = t.id), ''),
+			t.metadata, t.effective_at, t.posted_at
+		FROM gpf_ledger_transactions t WHERE t.`+where, arg).
+		Scan(&t.ID, &t.ExternalID, &t.Description, &t.ReversalOf, &t.ReversedBy, &meta, &t.EffectiveAt, &t.PostedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return t, ledger.ErrTransactionNotFound.With("transaction " + label + " not found")
 	}

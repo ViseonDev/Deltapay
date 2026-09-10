@@ -85,6 +85,7 @@ type Transaction struct {
 	ExternalID  string // optional unique reference, e.g. a PSP payment ID
 	Description string
 	ReversalOf  string // ID of the reversed transaction, if this is a reversal
+	ReversedBy  string // ID of the reversal, if this transaction was reversed
 	Metadata    map[string]string
 	Entries     []Entry
 	EffectiveAt time.Time // business date; defaults to PostedAt

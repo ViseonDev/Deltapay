@@ -201,6 +201,9 @@ func TestReverse(t *testing.T) {
 		t.Fatalf("balances = %d, %d", balance(t, l, db, cust.ID), balance(t, l, db, merchant.ID))
 	}
 
+	if _, err := l.Reverse(ctx, db, mistake.ID, ledger.ReverseInput{}); !errors.Is(err, ledger.ErrAlreadyReversed) {
+		t.Fatalf("second reversal: err = %v", err)
+	}
 	if _, err := l.Reverse(ctx, db, rev.ID, ledger.ReverseInput{}); !errors.Is(err, ledger.ErrCannotReverseReversal) {
 		t.Fatalf("reversal of reversal: err = %v", err)
 	}
