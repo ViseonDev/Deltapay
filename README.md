@@ -12,7 +12,7 @@ gpf is a toolkit, not a service: import only the packages you need.
 | `errs` | Typed errors with stable codes | done |
 | `idempotency` | Idempotency keys for write APIs | done |
 | `outbox` | Transactional outbox, at-least-once delivery | done |
-| `ledger` | Double-entry ledger, wallets, reversals | planned |
+| `ledger` | Double-entry ledger, wallets, reversals | done |
 | `webhooks` | Inbound verification, outbound delivery | planned |
 | `psp` | Payment provider interface + adapters | planned |
 | `recon` | Reconciliation | planned |
