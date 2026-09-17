@@ -19,9 +19,11 @@ import (
 
 // app records a transfer row in the request transaction, like a real handler would.
 type app struct {
-	calls atomic.Int64
-	delay time.Duration
-	fail  bool
+	calls  atomic.Int64
+	delay  time.Duration
+	fail   bool
+	reject bool // write, then answer 422
+	broken bool // run an invalid statement, then answer 409
 }
 
 func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -37,6 +39,19 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	time.Sleep(a.delay)
+	if a.broken {
+		_, err := tx.Exec(r.Context(), `INSERT INTO gpf_test_transfers (id) VALUES ('not a number')`)
+		if err == nil {
+			http.Error(w, "expected an error", 500)
+			return
+		}
+		http.Error(w, "conflict", http.StatusConflict)
+		return
+	}
+	if a.reject {
+		http.Error(w, "insufficient funds", http.StatusUnprocessableEntity)
+		return
+	}
 	if a.fail {
 		http.Error(w, "downstream unavailable", http.StatusServiceUnavailable)
 		return
@@ -200,5 +215,39 @@ func TestMiddlewareConcurrentRetries(t *testing.T) {
 	}
 	if a.calls.Load() != 1 || transfers(t, db) != 1 {
 		t.Fatalf("handler ran %d times, rows = %d", a.calls.Load(), transfers(t, db))
+	}
+}
+
+// A 4xx response is stored and replayed, but the handler's writes are discarded.
+func TestMiddlewareClientErrorDiscardsWrites(t *testing.T) {
+	a := &app{reject: true}
+	srv, db := setup(t, a)
+	if resp := post(t, srv.URL, "k1", `{}`); resp.StatusCode != 422 {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	if n := transfers(t, db); n != 0 {
+		t.Fatalf("rows = %d, want 0", n)
+	}
+	resp := post(t, srv.URL, "k1", `{}`)
+	if resp.StatusCode != 422 || resp.Header.Get(idempotency.HeaderReplayed) != "true" {
+		t.Fatalf("retry status = %d, replayed = %q", resp.StatusCode, resp.Header.Get(idempotency.HeaderReplayed))
+	}
+	if a.calls.Load() != 1 {
+		t.Fatalf("calls = %d", a.calls.Load())
+	}
+}
+
+// A failed statement aborts only the handler's savepoint: the 4xx is still stored.
+func TestMiddlewareFailedStatementStillStores(t *testing.T) {
+	a := &app{broken: true}
+	srv, db := setup(t, a)
+	if resp := post(t, srv.URL, "k1", `{}`); resp.StatusCode != 409 {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	if resp := post(t, srv.URL, "k1", `{}`); resp.Header.Get(idempotency.HeaderReplayed) != "true" {
+		t.Fatalf("retry was not replayed: %d", resp.StatusCode)
+	}
+	if transfers(t, db) != 0 {
+		t.Fatal("handler writes must be discarded")
 	}
 }

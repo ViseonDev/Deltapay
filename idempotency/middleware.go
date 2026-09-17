@@ -24,6 +24,7 @@ type txKey struct{}
 
 // TxFrom returns the transaction the middleware opened for this request.
 // Handlers must use it for every write that belongs with the response.
+// Writes are committed only for responses below 400.
 func TxFrom(ctx context.Context) (pgx.Tx, bool) {
 	tx, ok := ctx.Value(txKey{}).(pgx.Tx)
 	return tx, ok
@@ -112,9 +113,19 @@ func (g *Guard) serve(w http.ResponseWriter, r *http.Request, next http.Handler,
 	}()
 
 	resp, replayed, err := g.Do(ctx, tx, req, func(ctx context.Context) (Response, error) {
+		// run the handler in a savepoint. on 4xx we keep the stored record but
+		// drop the handler's writes (savepoint may already be aborted anyway)
+		sp, err := tx.Begin(ctx)
+		if err != nil {
+			return Response{}, err
+		}
 		rec := newRecorder()
-		next.ServeHTTP(rec, r.WithContext(context.WithValue(ctx, txKey{}, tx)))
-		return rec.response(), nil
+		next.ServeHTTP(rec, r.WithContext(context.WithValue(ctx, txKey{}, sp)))
+		resp := rec.response()
+		if resp.StatusCode >= 400 {
+			return resp, sp.Rollback(ctx)
+		}
+		return resp, sp.Commit(ctx)
 	})
 	switch {
 	case errors.Is(err, ErrInProgress):
