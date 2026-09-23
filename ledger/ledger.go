@@ -23,6 +23,9 @@ type Store interface {
 	// SaveTransaction inserts t with its entries and stores the new account states.
 	SaveTransaction(ctx context.Context, tx pg.DBTX, t Transaction, accounts []Account) error
 	SetStatus(ctx context.Context, tx pg.DBTX, accountID string, s Status, now time.Time) error
+	// LockTransaction locks a transaction row FOR UPDATE, then returns it read
+	// after the lock was granted, so a concurrent reversal is visible.
+	LockTransaction(ctx context.Context, tx pg.DBTX, id string) (Transaction, error)
 
 	Wallet(ctx context.Context, db pg.DBTX, id string) (Wallet, error)
 	Account(ctx context.Context, db pg.DBTX, id string) (Account, error)
@@ -192,7 +195,9 @@ type ReverseInput struct {
 // Balance policies apply: reversing a deposit that was already spent fails with
 // ledger.insufficient_funds.
 func (l *Ledger) Reverse(ctx context.Context, tx pg.DBTX, transactionID string, in ReverseInput) (Transaction, error) {
-	orig, err := l.store.Transaction(ctx, tx, transactionID)
+	// lock the original first, otherwise concurrent reversals all pass the
+	// check and the losers fail with insufficient_funds
+	orig, err := l.store.LockTransaction(ctx, tx, transactionID)
 	if err != nil {
 		return Transaction{}, err
 	}

@@ -139,6 +139,20 @@ func (Store) SetStatus(ctx context.Context, tx pg.DBTX, accountID string, s ledg
 	return nil
 }
 
+// LockTransaction locks the transaction row, then reads it in a new statement:
+// under read committed the second statement sees reversals committed while waiting.
+func (s Store) LockTransaction(ctx context.Context, tx pg.DBTX, id string) (ledger.Transaction, error) {
+	var locked string
+	err := tx.QueryRow(ctx, `SELECT id::text FROM gpf_ledger_transactions WHERE id = $1 FOR UPDATE`, validUUID(id)).Scan(&locked)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return ledger.Transaction{}, ledger.ErrTransactionNotFound.With("transaction " + id + " not found")
+	}
+	if err != nil {
+		return ledger.Transaction{}, mapError(err)
+	}
+	return s.Transaction(ctx, tx, locked)
+}
+
 // Wallet returns a wallet.
 func (Store) Wallet(ctx context.Context, db pg.DBTX, id string) (ledger.Wallet, error) {
 	var w ledger.Wallet
