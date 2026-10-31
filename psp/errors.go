@@ -33,6 +33,10 @@ var (
 	ErrTimeout = errs.New("psp.timeout", "provider did not answer in time")
 
 	ErrUnknown = errs.New("psp.unknown", "unexpected provider error")
+
+	// ErrUnhandledEvent is returned by WebhookParser for a verified event of a
+	// type the adapter does not map. Acknowledge it and move on (inbound.ErrSkip).
+	ErrUnhandledEvent = errs.New("psp.unhandled_event", "webhook event type not handled")
 )
 
 // ProviderError carries the provider's own description of a failure.
