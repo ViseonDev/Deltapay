@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/idempotency"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/idempotency"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -34,13 +34,13 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	body, _ := io.ReadAll(r.Body)
-	if _, err := tx.Exec(r.Context(), `INSERT INTO gpf_test_transfers (body) VALUES ($1)`, string(body)); err != nil {
+	if _, err := tx.Exec(r.Context(), `INSERT INTO dp_test_transfers (body) VALUES ($1)`, string(body)); err != nil {
 		http.Error(w, err.Error(), 500)
 		return
 	}
 	time.Sleep(a.delay)
 	if a.broken {
-		_, err := tx.Exec(r.Context(), `INSERT INTO gpf_test_transfers (id) VALUES ('not a number')`)
+		_, err := tx.Exec(r.Context(), `INSERT INTO dp_test_transfers (id) VALUES ('not a number')`)
 		if err == nil {
 			http.Error(w, "expected an error", 500)
 			return
@@ -64,7 +64,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func setup(t *testing.T, a *app, opts ...idempotency.MiddlewareOption) (*httptest.Server, *pgxpool.Pool) {
 	t.Helper()
 	db := pgtest.New(t)
-	if _, err := db.Exec(context.Background(), `CREATE TABLE gpf_test_transfers (id serial PRIMARY KEY, body text)`); err != nil {
+	if _, err := db.Exec(context.Background(), `CREATE TABLE dp_test_transfers (id serial PRIMARY KEY, body text)`); err != nil {
 		t.Fatal(err)
 	}
 	g := idempotency.New(New())
@@ -92,7 +92,7 @@ func post(t *testing.T, url, key, body string) *http.Response {
 func transfers(t *testing.T, db *pgxpool.Pool) int {
 	t.Helper()
 	var n int
-	if err := db.QueryRow(context.Background(), `SELECT count(*) FROM gpf_test_transfers`).Scan(&n); err != nil {
+	if err := db.QueryRow(context.Background(), `SELECT count(*) FROM dp_test_transfers`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

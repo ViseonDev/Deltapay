@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"os"
 
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	outboxpg "github.com/ViseonDev/GoPaymentFramework/outbox/postgres"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/outbox"
+	outboxpg "github.com/ViseonDev/Deltapay/outbox/postgres"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

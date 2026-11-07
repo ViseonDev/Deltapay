@@ -25,7 +25,7 @@ func TestWants(t *testing.T) {
 }
 
 func TestValidateURL(t *testing.T) {
-	ok := []string{"https://hooks.example.com/gpf", "https://example.com:8443/x?y=1"}
+	ok := []string{"https://hooks.example.com/deltapay", "https://example.com:8443/x?y=1"}
 	bad := []string{"http://example.com", "ftp://example.com", "/relative", "https://user:pw@example.com",
 		"https://example.com/#frag", "https://", "mailto:x@example.com"}
 	for _, u := range ok {

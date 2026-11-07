@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 )
@@ -21,7 +21,7 @@ func TestMapError(t *testing.T) {
 		{"nil", nil, "", false},
 		{"plain", plain, "", false},
 		{"no rows", pgx.ErrNoRows, ErrNotFound.Code, false},
-		{"unique", &pgconn.PgError{Code: "23505", ConstraintName: "gpf_x_key"}, ErrUniqueViolation.Code, false},
+		{"unique", &pgconn.PgError{Code: "23505", ConstraintName: "dp_x_key"}, ErrUniqueViolation.Code, false},
 		{"foreign key", &pgconn.PgError{Code: "23503"}, ErrForeignKey.Code, false},
 		{"check", &pgconn.PgError{Code: "23514"}, ErrCheckViolation.Code, false},
 		{"serialization", &pgconn.PgError{Code: "40001"}, ErrSerialization.Code, true},
@@ -47,8 +47,8 @@ func TestMapError(t *testing.T) {
 }
 
 func TestConstraint(t *testing.T) {
-	err := MapError(&pgconn.PgError{Code: "23505", ConstraintName: "gpf_accounts_pkey"})
-	if Constraint(err) != "gpf_accounts_pkey" {
+	err := MapError(&pgconn.PgError{Code: "23505", ConstraintName: "dp_accounts_pkey"})
+	if Constraint(err) != "dp_accounts_pkey" {
 		t.Fatalf("Constraint = %q", Constraint(err))
 	}
 	if Constraint(errors.New("x")) != "" {

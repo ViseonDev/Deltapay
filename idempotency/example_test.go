@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/ViseonDev/GoPaymentFramework/idempotency"
-	idempg "github.com/ViseonDev/GoPaymentFramework/idempotency/postgres"
+	"github.com/ViseonDev/Deltapay/idempotency"
+	idempg "github.com/ViseonDev/Deltapay/idempotency/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

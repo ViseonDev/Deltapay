@@ -3,8 +3,8 @@ package statemachine_test
 import (
 	"fmt"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/statemachine"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/statemachine"
 )
 
 func ExamplePayment() {

@@ -1,6 +1,6 @@
 // Package errs provides typed errors with stable, machine-readable codes.
 //
-// Every gpf package returns *[Error] values whose [Code] has the form
+// Every deltapay package returns *[Error] values whose [Code] has the form
 // "<package>.<snake_case>", for example "ledger.insufficient_funds". Codes are
 // part of the public API: they are never renamed or reused once released.
 //
@@ -14,7 +14,7 @@ import "errors"
 // Code is a stable error identifier: "<package>.<snake_case>".
 type Code string
 
-// Error is the error type returned by every gpf package.
+// Error is the error type returned by every deltapay package.
 type Error struct {
 	Code    Code
 	Message string

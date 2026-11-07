@@ -1,5 +1,5 @@
 // Package postgres implements outbound.Store on Postgres
-// (gpf_webhook_endpoints, gpf_webhook_deliveries).
+// (dp_webhook_endpoints, dp_webhook_deliveries).
 package postgres
 
 import (
@@ -7,8 +7,8 @@ import (
 	"errors"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/pg"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/outbound"
+	"github.com/ViseonDev/Deltapay/pg"
+	"github.com/ViseonDev/Deltapay/webhooks/outbound"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -23,7 +23,7 @@ func New() Store { return Store{} }
 // CreateEndpoint inserts e.
 func (Store) CreateEndpoint(ctx context.Context, db pg.DBTX, e outbound.Endpoint) error {
 	_, err := db.Exec(ctx, `
-		INSERT INTO gpf_webhook_endpoints (id, owner_id, url, secret, topics, active, created_at, updated_at)
+		INSERT INTO dp_webhook_endpoints (id, owner_id, url, secret, topics, active, created_at, updated_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $7)`,
 		e.ID, e.OwnerID, e.URL, e.Secret, e.Topics, e.Active, e.CreatedAt)
 	return pg.MapError(err)
@@ -39,7 +39,7 @@ func scanEndpoint(row pgx.Row) (outbound.Endpoint, error) {
 
 // Endpoint returns an endpoint.
 func (Store) Endpoint(ctx context.Context, db pg.DBTX, id string) (outbound.Endpoint, error) {
-	e, err := scanEndpoint(db.QueryRow(ctx, `SELECT `+endpointColumns+` FROM gpf_webhook_endpoints WHERE id::text = $1`, id))
+	e, err := scanEndpoint(db.QueryRow(ctx, `SELECT `+endpointColumns+` FROM dp_webhook_endpoints WHERE id::text = $1`, id))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return e, outbound.ErrEndpointNotFound.With("endpoint " + id + " not found")
 	}
@@ -48,7 +48,7 @@ func (Store) Endpoint(ctx context.Context, db pg.DBTX, id string) (outbound.Endp
 
 // ActiveEndpoints returns every active endpoint.
 func (Store) ActiveEndpoints(ctx context.Context, db pg.DBTX) ([]outbound.Endpoint, error) {
-	rows, err := db.Query(ctx, `SELECT `+endpointColumns+` FROM gpf_webhook_endpoints WHERE active ORDER BY created_at`)
+	rows, err := db.Query(ctx, `SELECT `+endpointColumns+` FROM dp_webhook_endpoints WHERE active ORDER BY created_at`)
 	if err != nil {
 		return nil, pg.MapError(err)
 	}
@@ -66,7 +66,7 @@ func (Store) ActiveEndpoints(ctx context.Context, db pg.DBTX) ([]outbound.Endpoi
 
 // SetActive enables or disables an endpoint.
 func (Store) SetActive(ctx context.Context, db pg.DBTX, id string, active bool, now time.Time) error {
-	tag, err := db.Exec(ctx, `UPDATE gpf_webhook_endpoints SET active = $2, updated_at = $3 WHERE id::text = $1`, id, active, now)
+	tag, err := db.Exec(ctx, `UPDATE dp_webhook_endpoints SET active = $2, updated_at = $3 WHERE id::text = $1`, id, active, now)
 	if err != nil {
 		return pg.MapError(err)
 	}
@@ -81,7 +81,7 @@ func (Store) SetActive(ctx context.Context, db pg.DBTX, id string, active bool, 
 func (Store) Enqueue(ctx context.Context, tx pg.DBTX, ds []outbound.Delivery) error {
 	for _, d := range ds {
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO gpf_webhook_deliveries (id, endpoint_id, event_id, topic, payload, available_at, created_at)
+			INSERT INTO dp_webhook_deliveries (id, endpoint_id, event_id, topic, payload, available_at, created_at)
 			VALUES ($1, $2, $3, $4, $5, $6, $6)
 			ON CONFLICT (endpoint_id, event_id) DO NOTHING`,
 			d.ID, d.EndpointID, d.EventID, d.Topic, d.Payload, d.CreatedAt); err != nil {
@@ -95,16 +95,16 @@ func (Store) Enqueue(ctx context.Context, tx pg.DBTX, ds []outbound.Delivery) er
 func (Store) Claim(ctx context.Context, db pg.DBTX, now time.Time, lease time.Duration, limit int) ([]outbound.Delivery, error) {
 	rows, err := db.Query(ctx, `
 		WITH due AS (
-			SELECT d.id FROM gpf_webhook_deliveries d
-			JOIN gpf_webhook_endpoints e ON e.id = d.endpoint_id AND e.active
+			SELECT d.id FROM dp_webhook_deliveries d
+			JOIN dp_webhook_endpoints e ON e.id = d.endpoint_id AND e.active
 			WHERE (d.status = 'pending' AND d.available_at <= $1)
 			   OR (d.status = 'in_flight' AND d.locked_until <= $1)
 			ORDER BY d.available_at
 			LIMIT $3
 			FOR UPDATE OF d SKIP LOCKED)
-		UPDATE gpf_webhook_deliveries d
+		UPDATE dp_webhook_deliveries d
 		SET status = 'in_flight', locked_until = $2, attempts = d.attempts + 1
-		FROM due, gpf_webhook_endpoints e
+		FROM due, dp_webhook_endpoints e
 		WHERE d.id = due.id AND e.id = d.endpoint_id
 		RETURNING d.id::text, d.endpoint_id::text, d.event_id::text, d.topic, d.payload, d.attempts, d.created_at, e.url, e.secret`,
 		now, now.Add(lease), limit)
@@ -126,7 +126,7 @@ func (Store) Claim(ctx context.Context, db pg.DBTX, now time.Time, lease time.Du
 // MarkDelivered records a 2xx response.
 func (Store) MarkDelivered(ctx context.Context, db pg.DBTX, id string, now time.Time, status int) error {
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_webhook_deliveries SET status = 'delivered', finished_at = $2, last_status = $3,
+		UPDATE dp_webhook_deliveries SET status = 'delivered', finished_at = $2, last_status = $3,
 			locked_until = NULL, last_error = NULL
 		WHERE id = $1 AND status = 'in_flight'`, id, now, status)
 	return pg.MapError(err)
@@ -135,7 +135,7 @@ func (Store) MarkDelivered(ctx context.Context, db pg.DBTX, id string, now time.
 // MarkFailed schedules a retry at next.
 func (Store) MarkFailed(ctx context.Context, db pg.DBTX, id string, next time.Time, status int, lastErr string) error {
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_webhook_deliveries SET status = 'pending', available_at = $2, last_status = NULLIF($3, 0),
+		UPDATE dp_webhook_deliveries SET status = 'pending', available_at = $2, last_status = NULLIF($3, 0),
 			last_error = left($4, 1000), locked_until = NULL
 		WHERE id = $1 AND status = 'in_flight'`, id, next, status, lastErr)
 	return pg.MapError(err)
@@ -144,7 +144,7 @@ func (Store) MarkFailed(ctx context.Context, db pg.DBTX, id string, next time.Ti
 // MarkDead stops retrying.
 func (Store) MarkDead(ctx context.Context, db pg.DBTX, id string, now time.Time, status int, lastErr string) error {
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_webhook_deliveries SET status = 'dead', finished_at = $2, last_status = NULLIF($3, 0),
+		UPDATE dp_webhook_deliveries SET status = 'dead', finished_at = $2, last_status = NULLIF($3, 0),
 			last_error = left($4, 1000), locked_until = NULL
 		WHERE id = $1 AND status = 'in_flight'`, id, now, status, lastErr)
 	return pg.MapError(err)

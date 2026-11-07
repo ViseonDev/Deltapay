@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 func TestMapError(t *testing.T) {

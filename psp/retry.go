@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
+	"github.com/ViseonDev/Deltapay/internal/backoff"
 )
 
 // RetryPolicy configures WithRetry. Zero fields take the defaults shown.

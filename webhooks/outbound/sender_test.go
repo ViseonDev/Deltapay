@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/internal/backoff"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/pg"
+	"github.com/ViseonDev/Deltapay/webhooks"
 )
 
 // memStore records the sender's calls; only the methods it uses do anything.

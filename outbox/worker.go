@@ -6,9 +6,9 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/backoff"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/pg"
 )
 
 // Notifier wakes a worker when new events may be available.

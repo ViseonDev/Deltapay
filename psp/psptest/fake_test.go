@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 var eur = money.MustCurrency("EUR")

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/webhooks"
 )
 
 func Example() {

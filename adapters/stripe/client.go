@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 // APIVersion is the Stripe API version this adapter is written against.

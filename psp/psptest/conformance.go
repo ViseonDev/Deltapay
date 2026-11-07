@@ -7,8 +7,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 // Harness describes a provider under test.
@@ -133,5 +133,5 @@ func Conformance(t *testing.T, h Harness) {
 func Key() string {
 	b := make([]byte, 12)
 	_, _ = rand.Read(b)
-	return "gpf_" + hex.EncodeToString(b)
+	return "dp_" + hex.EncodeToString(b)
 }

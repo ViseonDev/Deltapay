@@ -1,5 +1,5 @@
 -- Stored responses for idempotent requests.
-CREATE TABLE gpf_idempotency_keys (
+CREATE TABLE dp_idempotency_keys (
     scope       text        NOT NULL,
     key         text        NOT NULL CHECK (length(key) BETWEEN 1 AND 255),
     fingerprint bytea       NOT NULL,
@@ -11,4 +11,4 @@ CREATE TABLE gpf_idempotency_keys (
     PRIMARY KEY (scope, key)
 );
 
-CREATE INDEX gpf_idempotency_keys_expires_at_idx ON gpf_idempotency_keys (expires_at);
+CREATE INDEX dp_idempotency_keys_expires_at_idx ON dp_idempotency_keys (expires_at);

@@ -1,4 +1,4 @@
-// Package checkoutcom is the Checkout.com adapter for gpf: a
+// Package checkoutcom is the Checkout.com adapter for deltapay: a
 // psp.Provider on the unified Payments API and a psp.WebhookParser.
 //
 // It uses net/http only. Mapping:

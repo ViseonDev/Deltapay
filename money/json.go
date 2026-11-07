@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strconv"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 )
 
 type amountJSON struct {

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/idempotency"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
+	"github.com/ViseonDev/Deltapay/idempotency"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/migrations"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

@@ -6,12 +6,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/ledger"
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/ledger"
+	"github.com/ViseonDev/Deltapay/migrations"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -316,7 +316,7 @@ func TestCheckDetectsTampering(t *testing.T) {
 	if _, err := l.Post(ctx, db, ledger.PostInput{Postings: []ledger.Posting{ledger.DebitOf(bank.ID, eur(100)), ledger.CreditOf(a.ID, eur(100))}}); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := db.Exec(ctx, `UPDATE gpf_ledger_accounts SET balance = 1000000 WHERE id = $1`, a.ID); err != nil {
+	if _, err := db.Exec(ctx, `UPDATE dp_ledger_accounts SET balance = 1000000 WHERE id = $1`, a.ID); err != nil {
 		t.Fatal(err)
 	}
 	r, err := l.Check(ctx, db)

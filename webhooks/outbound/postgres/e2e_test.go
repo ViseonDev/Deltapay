@@ -9,14 +9,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/internal/id"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	outboxpg "github.com/ViseonDev/GoPaymentFramework/outbox/postgres"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/inbound"
-	inboundpg "github.com/ViseonDev/GoPaymentFramework/webhooks/inbound/postgres"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/outbound"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/internal/id"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/outbox"
+	outboxpg "github.com/ViseonDev/Deltapay/outbox/postgres"
+	"github.com/ViseonDev/Deltapay/webhooks/inbound"
+	inboundpg "github.com/ViseonDev/Deltapay/webhooks/inbound/postgres"
+	"github.com/ViseonDev/Deltapay/webhooks/outbound"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -30,7 +30,7 @@ func TestEndToEnd(t *testing.T) {
 	var processed, failures atomic.Int64
 	failures.Store(1) // the receiver is down for the first attempt
 	recv := inbound.Handler(inbound.Config{
-		Source:   "gpf",
+		Source:   "deltapay",
 		Verifier: inbound.HMAC{Secrets: [][]byte{secret}, Clock: c},
 		DB:       db,
 		Store:    inboundpg.New(),
@@ -85,7 +85,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 	var status string
 	var attempts int
-	if err := db.QueryRow(ctx, `SELECT status, attempts FROM gpf_webhook_deliveries`).Scan(&status, &attempts); err != nil {
+	if err := db.QueryRow(ctx, `SELECT status, attempts FROM dp_webhook_deliveries`).Scan(&status, &attempts); err != nil {
 		t.Fatal(err)
 	}
 	if status != "delivered" || attempts != 2 {

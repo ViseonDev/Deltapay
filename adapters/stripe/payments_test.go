@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 func TestAuthorizeAndCapture(t *testing.T) {

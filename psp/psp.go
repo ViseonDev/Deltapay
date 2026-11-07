@@ -1,4 +1,4 @@
-// Package psp defines how gpf talks to payment service providers.
+// Package psp defines how deltapay talks to payment service providers.
 //
 // The core never imports a provider SDK. Each provider lives in
 // its own module under adapters/ and implements [Provider]; this package
@@ -11,7 +11,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 // Provider is a payment service provider. Every mutating call carries an

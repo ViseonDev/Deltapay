@@ -5,10 +5,10 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/ledger"
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/ledger"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 	"pgregory.net/rapid"
 )
@@ -21,7 +21,7 @@ func TestPropRandomOperations(t *testing.T) {
 	ctx := context.Background()
 	rapid.Check(t, func(rt *rapid.T) {
 		if _, err := db.Exec(ctx, `SET session_replication_role = replica;
-			TRUNCATE gpf_ledger_entries, gpf_ledger_transactions, gpf_ledger_accounts, gpf_ledger_wallets;
+			TRUNCATE dp_ledger_entries, dp_ledger_transactions, dp_ledger_accounts, dp_ledger_wallets;
 			SET session_replication_role = origin`); err != nil {
 			rt.Fatal(err)
 		}

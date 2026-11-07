@@ -21,10 +21,10 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/pg"
+	"github.com/ViseonDev/Deltapay/webhooks"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -50,7 +50,7 @@ type Verifier interface {
 }
 
 // HMAC verifies the t=,v1= scheme of package webhooks in header Header
-// ("Gpf-Signature" by default; "Stripe-Signature" for Stripe).
+// ("Deltapay-Signature" by default; "Stripe-Signature" for Stripe).
 type HMAC struct {
 	Header    string
 	Secrets   [][]byte // several while rotating

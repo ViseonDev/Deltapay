@@ -6,8 +6,8 @@ import (
 	"sort"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 // apply computes the effect of postings on locked accounts. It returns the

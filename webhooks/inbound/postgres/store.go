@@ -1,12 +1,12 @@
-// Package postgres implements inbound.Store on Postgres (gpf_webhook_inbound).
+// Package postgres implements inbound.Store on Postgres (dp_webhook_inbound).
 package postgres
 
 import (
 	"context"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/pg"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/inbound"
+	"github.com/ViseonDev/Deltapay/pg"
+	"github.com/ViseonDev/Deltapay/webhooks/inbound"
 )
 
 // Store is a Postgres inbound.Store.
@@ -21,7 +21,7 @@ func New() Store { return Store{} }
 // transaction, then sees the row and reports false.
 func (Store) Record(ctx context.Context, tx pg.DBTX, source string, e inbound.Event, now time.Time) (bool, error) {
 	tag, err := tx.Exec(ctx, `
-		INSERT INTO gpf_webhook_inbound (source, event_id, event_type, received_at)
+		INSERT INTO dp_webhook_inbound (source, event_id, event_type, received_at)
 		VALUES ($1, $2, $3, $4)
 		ON CONFLICT (source, event_id) DO NOTHING`, source, e.ID, e.Type, now)
 	if err != nil {
@@ -33,8 +33,8 @@ func (Store) Record(ctx context.Context, tx pg.DBTX, source string, e inbound.Ev
 // Purge deletes up to limit records received before before.
 func (Store) Purge(ctx context.Context, db pg.DBTX, before time.Time, limit int) (int64, error) {
 	tag, err := db.Exec(ctx, `
-		DELETE FROM gpf_webhook_inbound WHERE (source, event_id) IN (
-			SELECT source, event_id FROM gpf_webhook_inbound WHERE received_at < $1 LIMIT $2)`, before, limit)
+		DELETE FROM dp_webhook_inbound WHERE (source, event_id) IN (
+			SELECT source, event_id FROM dp_webhook_inbound WHERE received_at < $1 LIMIT $2)`, before, limit)
 	if err != nil {
 		return 0, pg.MapError(err)
 	}

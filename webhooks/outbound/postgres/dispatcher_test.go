@@ -4,11 +4,11 @@ import (
 	"context"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/internal/id"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/outbound"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/internal/id"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/outbox"
+	"github.com/ViseonDev/Deltapay/webhooks/outbound"
 )
 
 func TestDispatcherFansOut(t *testing.T) {
@@ -27,7 +27,7 @@ func TestDispatcherFansOut(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	rows, err := db.Query(ctx, `SELECT endpoint_id::text FROM gpf_webhook_deliveries ORDER BY endpoint_id`)
+	rows, err := db.Query(ctx, `SELECT endpoint_id::text FROM dp_webhook_deliveries ORDER BY endpoint_id`)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -12,18 +12,18 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/backoff"
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/internal/backoff"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/pg"
+	"github.com/ViseonDev/Deltapay/webhooks"
 )
 
 // Headers sent with every delivery, besides webhooks.Header.
 const (
-	HeaderEventID    = "Gpf-Event-Id"
-	HeaderEventType  = "Gpf-Event-Type"
-	HeaderDeliveryID = "Gpf-Delivery-Id"
-	HeaderAttempt    = "Gpf-Attempt"
+	HeaderEventID    = "Deltapay-Event-Id"
+	HeaderEventType  = "Deltapay-Event-Type"
+	HeaderDeliveryID = "Deltapay-Delivery-Id"
+	HeaderAttempt    = "Deltapay-Attempt"
 )
 
 // SenderConfig configures a Sender. Zero fields take the defaults shown.
@@ -37,7 +37,7 @@ type SenderConfig struct {
 	Lease        time.Duration // default 2m; must exceed the client timeout
 	MaxAttempts  int           // default 15 (about three days with the default backoff)
 	Backoff      backoff.Policy
-	UserAgent    string // default "gpf-webhooks/1"
+	UserAgent    string // default "deltapay-webhooks/1"
 	Clock        clock.Clock
 	Logger       *slog.Logger
 }
@@ -78,7 +78,7 @@ func NewSender(store Store, db pg.DBTX, cfg SenderConfig) *Sender {
 		cfg.Backoff = backoff.Policy{Base: 30 * time.Second, Max: 12 * time.Hour, Rand: cfg.Backoff.Rand}
 	}
 	if cfg.UserAgent == "" {
-		cfg.UserAgent = "gpf-webhooks/1"
+		cfg.UserAgent = "deltapay-webhooks/1"
 	}
 	if cfg.Clock == nil {
 		cfg.Clock = clock.System{}

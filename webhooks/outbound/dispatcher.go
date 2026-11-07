@@ -3,10 +3,10 @@ package outbound
 import (
 	"context"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/internal/id"
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/internal/id"
+	"github.com/ViseonDev/Deltapay/outbox"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 )
 

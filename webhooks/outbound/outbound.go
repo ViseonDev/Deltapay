@@ -6,7 +6,7 @@
 // its own schedule. A slow or broken endpoint never delays the others.
 //
 // Delivery is at least once and unordered; receivers deduplicate on the
-// Gpf-Event-Id header. A 410 Gone response disables the endpoint.
+// Deltapay-Event-Id header. A 410 Gone response disables the endpoint.
 package outbound
 
 import (
@@ -16,8 +16,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/pg"
 )
 
 // Error codes returned by this package.

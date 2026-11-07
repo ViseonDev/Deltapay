@@ -1,10 +1,10 @@
-# GoPaymentFramework
+# DeltaPay
 
 Building blocks for payment and fintech backends in Go.
 
 > Status: v0.3. APIs may still change before v1.0.
 
-gpf is a toolkit, not a service: import only the packages you need.
+deltapay is a toolkit, not a service: import only the packages you need.
 
 | Package | Purpose | Status |
 |---|---|---|

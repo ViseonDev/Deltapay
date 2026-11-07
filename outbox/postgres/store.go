@@ -1,7 +1,7 @@
 // Package postgres implements outbox.Store on Postgres, plus a LISTEN/NOTIFY
 // listener that wakes workers as soon as events commit.
 //
-// The schema is in github.com/ViseonDev/GoPaymentFramework/migrations (gpf_outbox).
+// The schema is in github.com/ViseonDev/Deltapay/migrations (dp_outbox).
 package postgres
 
 import (
@@ -10,12 +10,12 @@ import (
 	"sort"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/outbox"
+	"github.com/ViseonDev/Deltapay/pg"
 )
 
 // Channel is the NOTIFY channel signaled on insert.
-const Channel = "gpf_outbox"
+const Channel = "dp_outbox"
 
 // Store is a Postgres outbox.Store.
 type Store struct{}
@@ -44,7 +44,7 @@ func (Store) Insert(ctx context.Context, tx pg.DBTX, events []outbox.Event) erro
 			key = e.AggregateType + "\x1f" + e.AggregateID
 		}
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO gpf_outbox (id, topic, aggregate_type, aggregate_id, ordering_key,
+			INSERT INTO dp_outbox (id, topic, aggregate_type, aggregate_id, ordering_key,
 				payload, headers, available_at, created_at)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $8)`,
 			e.ID, e.Topic, e.AggregateType, e.AggregateID, key, payload, headers, e.CreatedAt); err != nil {
@@ -62,18 +62,18 @@ func (Store) Claim(ctx context.Context, db pg.DBTX, now time.Time, lease time.Du
 	rows, err := db.Query(ctx, `
 		WITH claimable AS (
 			SELECT o.id
-			FROM gpf_outbox o
+			FROM dp_outbox o
 			WHERE ((o.status = 'pending' AND o.available_at <= $1)
 			    OR (o.status = 'in_flight' AND o.locked_until <= $1))
 			  AND NOT EXISTS (
-				SELECT 1 FROM gpf_outbox p
+				SELECT 1 FROM dp_outbox p
 				WHERE p.ordering_key = o.ordering_key
 				  AND p.seq < o.seq
 				  AND p.status IN ('pending', 'in_flight'))
 			ORDER BY o.seq
 			LIMIT $3
 			FOR UPDATE SKIP LOCKED)
-		UPDATE gpf_outbox o
+		UPDATE dp_outbox o
 		SET status = 'in_flight', locked_until = $2, attempts = o.attempts + 1
 		FROM claimable c
 		WHERE o.id = c.id
@@ -119,7 +119,7 @@ func (Store) MarkDelivered(ctx context.Context, db pg.DBTX, ids []string, now ti
 		return nil
 	}
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_outbox SET status = 'delivered', delivered_at = $2, locked_until = NULL, last_error = NULL
+		UPDATE dp_outbox SET status = 'delivered', delivered_at = $2, locked_until = NULL, last_error = NULL
 		WHERE id = ANY($1::uuid[]) AND status = 'in_flight'`, ids, now)
 	return pg.MapError(err)
 }
@@ -127,7 +127,7 @@ func (Store) MarkDelivered(ctx context.Context, db pg.DBTX, ids []string, now ti
 // MarkFailed makes the event deliverable again at next.
 func (Store) MarkFailed(ctx context.Context, db pg.DBTX, id string, next time.Time, lastErr string) error {
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_outbox SET status = 'pending', available_at = $2, locked_until = NULL, last_error = $3
+		UPDATE dp_outbox SET status = 'pending', available_at = $2, locked_until = NULL, last_error = $3
 		WHERE id = $1 AND status = 'in_flight'`, id, next, truncate(lastErr))
 	return pg.MapError(err)
 }
@@ -135,7 +135,7 @@ func (Store) MarkFailed(ctx context.Context, db pg.DBTX, id string, next time.Ti
 // MarkDead stops delivery of the event.
 func (Store) MarkDead(ctx context.Context, db pg.DBTX, id string, now time.Time, lastErr string) error {
 	_, err := db.Exec(ctx, `
-		UPDATE gpf_outbox SET status = 'dead', dead_at = $2, locked_until = NULL, last_error = $3
+		UPDATE dp_outbox SET status = 'dead', dead_at = $2, locked_until = NULL, last_error = $3
 		WHERE id = $1 AND status = 'in_flight'`, id, now, truncate(lastErr))
 	return pg.MapError(err)
 }
@@ -143,8 +143,8 @@ func (Store) MarkDead(ctx context.Context, db pg.DBTX, id string, now time.Time,
 // Purge deletes up to limit delivered events older than before.
 func (Store) Purge(ctx context.Context, db pg.DBTX, before time.Time, limit int) (int64, error) {
 	tag, err := db.Exec(ctx, `
-		DELETE FROM gpf_outbox WHERE id IN (
-			SELECT id FROM gpf_outbox
+		DELETE FROM dp_outbox WHERE id IN (
+			SELECT id FROM dp_outbox
 			WHERE status = 'delivered' AND delivered_at < $1
 			ORDER BY delivered_at
 			LIMIT $2)`, before, limit)

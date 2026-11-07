@@ -1,4 +1,4 @@
-module github.com/ViseonDev/GoPaymentFramework
+module github.com/ViseonDev/Deltapay
 
 go 1.26.0
 

@@ -1,6 +1,6 @@
 # wallet-api
 
-A small wallet service on gpf: wallets with one account per currency,
+A small wallet service on deltapay: wallets with one account per currency,
 deposits, transfers and reversals. About 400 lines, no framework.
 
 What it shows:

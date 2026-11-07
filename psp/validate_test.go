@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 func TestAuthorizeValidate(t *testing.T) {

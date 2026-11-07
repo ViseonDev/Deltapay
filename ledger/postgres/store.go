@@ -1,6 +1,6 @@
 // Package postgres implements ledger.Store on Postgres.
 //
-// The schema is in github.com/ViseonDev/GoPaymentFramework/migrations (gpf_ledger_*). Entries and
+// The schema is in github.com/ViseonDev/Deltapay/migrations (dp_ledger_*). Entries and
 // transactions are protected by triggers that reject UPDATE and DELETE.
 package postgres
 
@@ -11,10 +11,10 @@ import (
 	"math/big"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/ledger"
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/ledger"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -32,7 +32,7 @@ func (Store) InsertWallet(ctx context.Context, tx pg.DBTX, w ledger.Wallet) erro
 	if err != nil {
 		return err
 	}
-	_, err = tx.Exec(ctx, `INSERT INTO gpf_ledger_wallets (id, owner_id, metadata, created_at) VALUES ($1, $2, $3, $4)`,
+	_, err = tx.Exec(ctx, `INSERT INTO dp_ledger_wallets (id, owner_id, metadata, created_at) VALUES ($1, $2, $3, $4)`,
 		w.ID, w.OwnerID, meta, w.CreatedAt)
 	return mapError(err)
 }
@@ -44,7 +44,7 @@ func (Store) InsertAccount(ctx context.Context, tx pg.DBTX, a ledger.Account) er
 		return err
 	}
 	_, err = tx.Exec(ctx, `
-		INSERT INTO gpf_ledger_accounts
+		INSERT INTO dp_ledger_accounts
 			(id, wallet_id, code, currency, normal_side, allow_negative, status, balance, version, metadata, created_at, updated_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
 		a.ID, nullable(a.WalletID), nullable(a.Code), a.Currency().Code(), string(a.NormalSide), a.AllowNegative,
@@ -58,7 +58,7 @@ const accountColumns = `id::text, COALESCE(wallet_id::text, ''), COALESCE(code, 
 // LockAccounts locks accounts FOR UPDATE in ascending ID order.
 func (Store) LockAccounts(ctx context.Context, tx pg.DBTX, ids []string) (map[string]ledger.Account, error) {
 	rows, err := tx.Query(ctx, `SELECT `+accountColumns+`
-		FROM gpf_ledger_accounts WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, validUUIDs(ids))
+		FROM dp_ledger_accounts WHERE id = ANY($1::uuid[]) ORDER BY id FOR UPDATE`, validUUIDs(ids))
 	if err != nil {
 		return nil, mapError(err)
 	}
@@ -80,7 +80,7 @@ func (Store) SaveTransaction(ctx context.Context, tx pg.DBTX, t ledger.Transacti
 		return err
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO gpf_ledger_transactions (id, external_id, description, reversal_of, metadata, effective_at, posted_at)
+		INSERT INTO dp_ledger_transactions (id, external_id, description, reversal_of, metadata, effective_at, posted_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 		t.ID, nullable(t.ExternalID), t.Description, nullable(t.ReversalOf), meta, t.EffectiveAt, t.PostedAt); err != nil {
 		return mapError(err)
@@ -94,7 +94,7 @@ func (Store) SaveTransaction(ctx context.Context, tx pg.DBTX, t ledger.Transacti
 		amounts[i], balances[i], versions[i] = e.Amount.Minor(), e.BalanceAfter.Minor(), e.AccountVersion
 	}
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO gpf_ledger_entries
+		INSERT INTO dp_ledger_entries
 			(transaction_id, account_id, side, amount, currency, balance_after, account_version, posted_at)
 		SELECT $1, a, s, amt, c, b, v, $2
 		FROM unnest($3::uuid[], $4::text[], $5::bigint[], $6::text[], $7::bigint[], $8::bigint[])
@@ -112,7 +112,7 @@ func (Store) SaveTransaction(ctx context.Context, tx pg.DBTX, t ledger.Transacti
 			}
 		}
 		tag, err := tx.Exec(ctx, `
-			UPDATE gpf_ledger_accounts SET balance = $2, version = $3, updated_at = $4
+			UPDATE dp_ledger_accounts SET balance = $2, version = $3, updated_at = $4
 			WHERE id = $1 AND version = $5`,
 			a.ID, a.Balance.Minor(), a.Version, a.UpdatedAt, a.Version-entries)
 		if err != nil {
@@ -128,7 +128,7 @@ func (Store) SaveTransaction(ctx context.Context, tx pg.DBTX, t ledger.Transacti
 
 // SetStatus updates an account's status.
 func (Store) SetStatus(ctx context.Context, tx pg.DBTX, accountID string, s ledger.Status, now time.Time) error {
-	tag, err := tx.Exec(ctx, `UPDATE gpf_ledger_accounts SET status = $2, updated_at = $3 WHERE id = $1`,
+	tag, err := tx.Exec(ctx, `UPDATE dp_ledger_accounts SET status = $2, updated_at = $3 WHERE id = $1`,
 		accountID, string(s), now)
 	if err != nil {
 		return mapError(err)
@@ -143,7 +143,7 @@ func (Store) SetStatus(ctx context.Context, tx pg.DBTX, accountID string, s ledg
 // under read committed the second statement sees reversals committed while waiting.
 func (s Store) LockTransaction(ctx context.Context, tx pg.DBTX, id string) (ledger.Transaction, error) {
 	var locked string
-	err := tx.QueryRow(ctx, `SELECT id::text FROM gpf_ledger_transactions WHERE id = $1 FOR UPDATE`, validUUID(id)).Scan(&locked)
+	err := tx.QueryRow(ctx, `SELECT id::text FROM dp_ledger_transactions WHERE id = $1 FOR UPDATE`, validUUID(id)).Scan(&locked)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ledger.Transaction{}, ledger.ErrTransactionNotFound.With("transaction " + id + " not found")
 	}
@@ -157,7 +157,7 @@ func (s Store) LockTransaction(ctx context.Context, tx pg.DBTX, id string) (ledg
 func (Store) Wallet(ctx context.Context, db pg.DBTX, id string) (ledger.Wallet, error) {
 	var w ledger.Wallet
 	var meta []byte
-	err := db.QueryRow(ctx, `SELECT id::text, owner_id, metadata, created_at FROM gpf_ledger_wallets WHERE id = $1`,
+	err := db.QueryRow(ctx, `SELECT id::text, owner_id, metadata, created_at FROM dp_ledger_wallets WHERE id = $1`,
 		validUUID(id)).Scan(&w.ID, &w.OwnerID, &meta, &w.CreatedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return w, ledger.ErrWalletNotFound.With("wallet " + id + " not found")
@@ -180,7 +180,7 @@ func (s Store) AccountByCode(ctx context.Context, db pg.DBTX, code string) (ledg
 }
 
 func (Store) oneAccount(ctx context.Context, db pg.DBTX, where string, arg any, label string) (ledger.Account, error) {
-	rows, err := db.Query(ctx, `SELECT `+accountColumns+` FROM gpf_ledger_accounts WHERE `+where, arg)
+	rows, err := db.Query(ctx, `SELECT `+accountColumns+` FROM dp_ledger_accounts WHERE `+where, arg)
 	if err != nil {
 		return ledger.Account{}, mapError(err)
 	}
@@ -196,7 +196,7 @@ func (Store) oneAccount(ctx context.Context, db pg.DBTX, where string, arg any, 
 
 // WalletAccounts returns the wallet's accounts ordered by currency.
 func (Store) WalletAccounts(ctx context.Context, db pg.DBTX, walletID string) ([]ledger.Account, error) {
-	rows, err := db.Query(ctx, `SELECT `+accountColumns+` FROM gpf_ledger_accounts WHERE wallet_id = $1 ORDER BY currency`,
+	rows, err := db.Query(ctx, `SELECT `+accountColumns+` FROM dp_ledger_accounts WHERE wallet_id = $1 ORDER BY currency`,
 		validUUID(walletID))
 	if err != nil {
 		return nil, mapError(err)
@@ -219,9 +219,9 @@ func (Store) oneTransaction(ctx context.Context, db pg.DBTX, where string, arg a
 	var meta []byte
 	err := db.QueryRow(ctx, `
 		SELECT t.id::text, COALESCE(t.external_id, ''), t.description, COALESCE(t.reversal_of::text, ''),
-			COALESCE((SELECT r.id::text FROM gpf_ledger_transactions r WHERE r.reversal_of = t.id), ''),
+			COALESCE((SELECT r.id::text FROM dp_ledger_transactions r WHERE r.reversal_of = t.id), ''),
 			t.metadata, t.effective_at, t.posted_at
-		FROM gpf_ledger_transactions t WHERE t.`+where, arg).
+		FROM dp_ledger_transactions t WHERE t.`+where, arg).
 		Scan(&t.ID, &t.ExternalID, &t.Description, &t.ReversalOf, &t.ReversedBy, &meta, &t.EffectiveAt, &t.PostedAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return t, ledger.ErrTransactionNotFound.With("transaction " + label + " not found")
@@ -232,7 +232,7 @@ func (Store) oneTransaction(ctx context.Context, db pg.DBTX, where string, arg a
 	if t.Metadata, err = parseMetadata(meta); err != nil {
 		return t, err
 	}
-	rows, err := db.Query(ctx, `SELECT `+entryColumns+` FROM gpf_ledger_entries WHERE transaction_id = $1 ORDER BY id`, t.ID)
+	rows, err := db.Query(ctx, `SELECT `+entryColumns+` FROM dp_ledger_entries WHERE transaction_id = $1 ORDER BY id`, t.ID)
 	if err != nil {
 		return t, mapError(err)
 	}
@@ -244,7 +244,7 @@ const entryColumns = `id, transaction_id::text, account_id::text, side, amount, 
 
 // Entries returns entries of an account after a version, oldest first.
 func (Store) Entries(ctx context.Context, db pg.DBTX, accountID string, after int64, limit int) ([]ledger.Entry, error) {
-	rows, err := db.Query(ctx, `SELECT `+entryColumns+` FROM gpf_ledger_entries
+	rows, err := db.Query(ctx, `SELECT `+entryColumns+` FROM dp_ledger_entries
 		WHERE account_id = $1 AND account_version > $2 ORDER BY account_version LIMIT $3`,
 		validUUID(accountID), after, limit)
 	if err != nil {
@@ -260,8 +260,8 @@ func (Store) Check(ctx context.Context, db pg.DBTX) (ledger.Report, error) {
 		SELECT a.id::text, a.balance, a.version,
 			COALESCE(SUM(CASE WHEN e.side = a.normal_side THEN e.amount ELSE -e.amount END), 0)::text,
 			count(e.id)
-		FROM gpf_ledger_accounts a
-		LEFT JOIN gpf_ledger_entries e ON e.account_id = a.id
+		FROM dp_ledger_accounts a
+		LEFT JOIN dp_ledger_entries e ON e.account_id = a.id
 		GROUP BY a.id
 		HAVING a.balance <> COALESCE(SUM(CASE WHEN e.side = a.normal_side THEN e.amount ELSE -e.amount END), 0)
 		    OR a.version <> count(e.id)
@@ -284,12 +284,12 @@ func (Store) Check(ctx context.Context, db pg.DBTX) (ledger.Report, error) {
 	}
 
 	rows, err = db.Query(ctx, `
-		SELECT transaction_id::text FROM gpf_ledger_entries
+		SELECT transaction_id::text FROM dp_ledger_entries
 		GROUP BY transaction_id, currency
 		HAVING SUM(CASE WHEN side = 'debit' THEN amount::numeric ELSE -amount::numeric END) <> 0
 		UNION
-		SELECT t.id::text FROM gpf_ledger_transactions t
-		WHERE (SELECT count(*) FROM gpf_ledger_entries e WHERE e.transaction_id = t.id) < 2
+		SELECT t.id::text FROM dp_ledger_transactions t
+		WHERE (SELECT count(*) FROM dp_ledger_entries e WHERE e.transaction_id = t.id) < 2
 		ORDER BY 1`)
 	if err != nil {
 		return r, mapError(err)
@@ -352,15 +352,15 @@ func mapError(err error) error {
 	}
 	err = pg.MapError(err)
 	switch pg.Constraint(err) {
-	case "gpf_ledger_accounts_code_key", "gpf_ledger_accounts_wallet_currency_key", "gpf_ledger_accounts_pkey":
+	case "dp_ledger_accounts_code_key", "dp_ledger_accounts_wallet_currency_key", "dp_ledger_accounts_pkey":
 		return errs.Wrap(ledger.ErrDuplicateAccount.Code, ledger.ErrDuplicateAccount.Message, err)
-	case "gpf_ledger_accounts_wallet_id_fkey":
+	case "dp_ledger_accounts_wallet_id_fkey":
 		return errs.Wrap(ledger.ErrWalletNotFound.Code, ledger.ErrWalletNotFound.Message, err)
-	case "gpf_ledger_transactions_external_id_key":
+	case "dp_ledger_transactions_external_id_key":
 		return errs.Wrap(ledger.ErrDuplicateExternalID.Code, ledger.ErrDuplicateExternalID.Message, err)
-	case "gpf_ledger_transactions_reversal_of_key":
+	case "dp_ledger_transactions_reversal_of_key":
 		return errs.Wrap(ledger.ErrAlreadyReversed.Code, ledger.ErrAlreadyReversed.Message, err)
-	case "gpf_ledger_accounts_negative_check":
+	case "dp_ledger_accounts_negative_check":
 		return errs.Wrap(ledger.ErrInsufficientFunds.Code, ledger.ErrInsufficientFunds.Message, err)
 	}
 	return err

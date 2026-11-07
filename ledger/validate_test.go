@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 func eur(v int64) money.Amount { return money.New(v, money.EUR) }

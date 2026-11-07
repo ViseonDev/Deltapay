@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/ViseonDev/GoPaymentFramework/ledger"
-	ledgerpg "github.com/ViseonDev/GoPaymentFramework/ledger/postgres"
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/ledger"
+	ledgerpg "github.com/ViseonDev/Deltapay/ledger/postgres"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )

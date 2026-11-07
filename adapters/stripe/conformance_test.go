@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/psp/psptest"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/psp/psptest"
 )
 
 func TestConformanceStub(t *testing.T) {
@@ -18,14 +18,14 @@ func TestConformanceStub(t *testing.T) {
 }
 
 // TestConformanceSandbox runs against Stripe test mode when
-// GPF_STRIPE_TEST_KEY holds a sk_test_ key.
+// DELTAPAY_STRIPE_TEST_KEY holds a sk_test_ key.
 func TestConformanceSandbox(t *testing.T) {
-	key := os.Getenv("GPF_STRIPE_TEST_KEY")
+	key := os.Getenv("DELTAPAY_STRIPE_TEST_KEY")
 	if key == "" {
-		t.Skip("GPF_STRIPE_TEST_KEY not set")
+		t.Skip("DELTAPAY_STRIPE_TEST_KEY not set")
 	}
 	if !strings.HasPrefix(key, "sk_test_") {
-		t.Fatal("GPF_STRIPE_TEST_KEY must be a test-mode key")
+		t.Fatal("DELTAPAY_STRIPE_TEST_KEY must be a test-mode key")
 	}
 	psptest.Conformance(t, psptest.Harness{
 		Provider: New(Config{APIKey: key}),

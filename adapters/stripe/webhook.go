@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/psp"
+	"github.com/ViseonDev/Deltapay/webhooks"
 )
 
 var _ psp.WebhookParser = (*Client)(nil)

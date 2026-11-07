@@ -3,7 +3,7 @@ package psptest
 import (
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 func TestFakeConformance(t *testing.T) {

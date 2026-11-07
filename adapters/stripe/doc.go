@@ -1,4 +1,4 @@
-// Package stripe is the Stripe adapter for gpf: a psp.Provider on the
+// Package stripe is the Stripe adapter for deltapay: a psp.Provider on the
 // PaymentIntents API and a psp.WebhookParser for Stripe events.
 //
 // Plain net/http, no stripe-go.

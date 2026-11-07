@@ -1,4 +1,4 @@
-// Command wallet-api is a small wallet service built on gpf: wallets with
+// Command wallet-api is a small wallet service built on deltapay: wallets with
 // one account per currency, deposits, transfers and reversals over HTTP.
 //
 // Every write runs in one Postgres transaction that holds the idempotency
@@ -18,9 +18,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
-	"github.com/ViseonDev/GoPaymentFramework/outbox"
-	outboxpg "github.com/ViseonDev/GoPaymentFramework/outbox/postgres"
+	"github.com/ViseonDev/Deltapay/migrations"
+	"github.com/ViseonDev/Deltapay/outbox"
+	outboxpg "github.com/ViseonDev/Deltapay/outbox/postgres"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 

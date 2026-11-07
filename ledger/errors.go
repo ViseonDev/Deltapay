@@ -1,6 +1,6 @@
 package ledger
 
-import "github.com/ViseonDev/GoPaymentFramework/errs"
+import "github.com/ViseonDev/Deltapay/errs"
 
 // Error codes returned by this package.
 var (

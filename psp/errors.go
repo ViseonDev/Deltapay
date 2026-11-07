@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 )
 
 // Normalized error codes. Adapters map every provider error to one of these

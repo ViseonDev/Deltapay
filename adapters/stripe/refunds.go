@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 var _ psp.Provider = (*Client)(nil)

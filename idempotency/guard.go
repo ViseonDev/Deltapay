@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/pg"
 )
 
 // DefaultTTL is how long a stored response is replayed.

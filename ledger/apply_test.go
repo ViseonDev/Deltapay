@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 	"pgregory.net/rapid"
 )
 

@@ -7,15 +7,15 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func TestMain(m *testing.M) {
-	pgtest.Main(m, pgtest.Exec(`CREATE TABLE gpf_counter (id int PRIMARY KEY, n int NOT NULL);
-		INSERT INTO gpf_counter VALUES (1, 0)`))
+	pgtest.Main(m, pgtest.Exec(`CREATE TABLE dp_counter (id int PRIMARY KEY, n int NOT NULL);
+		INSERT INTO dp_counter VALUES (1, 0)`))
 }
 
 func TestWithTxCommitsAndRollsBack(t *testing.T) {
@@ -23,14 +23,14 @@ func TestWithTxCommitsAndRollsBack(t *testing.T) {
 	db := pgtest.New(t)
 
 	if err := pg.WithTx(ctx, db, func(tx pgx.Tx) error {
-		_, err := tx.Exec(ctx, `UPDATE gpf_counter SET n = 5`)
+		_, err := tx.Exec(ctx, `UPDATE dp_counter SET n = 5`)
 		return err
 	}); err != nil {
 		t.Fatal(err)
 	}
 	boom := errors.New("boom")
 	err := pg.WithTx(ctx, db, func(tx pgx.Tx) error {
-		if _, err := tx.Exec(ctx, `UPDATE gpf_counter SET n = 99`); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE dp_counter SET n = 99`); err != nil {
 			return err
 		}
 		return boom
@@ -60,10 +60,10 @@ func TestWithTxRetriesSerializationFailures(t *testing.T) {
 			errc <- pg.WithTxOpts(ctx, db, opts, func(tx pgx.Tx) error {
 				calls.Add(1)
 				var n int
-				if err := tx.QueryRow(ctx, `SELECT n FROM gpf_counter WHERE id = 1`).Scan(&n); err != nil {
+				if err := tx.QueryRow(ctx, `SELECT n FROM dp_counter WHERE id = 1`).Scan(&n); err != nil {
 					return err
 				}
-				_, err := tx.Exec(ctx, `UPDATE gpf_counter SET n = $1 WHERE id = 1`, n+1)
+				_, err := tx.Exec(ctx, `UPDATE dp_counter SET n = $1 WHERE id = 1`, n+1)
 				return err
 			})
 		}()
@@ -97,7 +97,7 @@ func TestWithTxGivesUp(t *testing.T) {
 func counter(t *testing.T, db *pgxpool.Pool) int {
 	t.Helper()
 	var n int
-	if err := db.QueryRow(context.Background(), `SELECT n FROM gpf_counter WHERE id = 1`).Scan(&n); err != nil {
+	if err := db.QueryRow(context.Background(), `SELECT n FROM dp_counter WHERE id = 1`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

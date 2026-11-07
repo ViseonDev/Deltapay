@@ -20,8 +20,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/pg"
 )
 
 // MaxKeyLen is the longest accepted idempotency key, in bytes.

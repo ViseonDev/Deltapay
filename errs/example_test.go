@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 )
 
 var ErrInsufficientFunds = errs.New("ledger.insufficient_funds", "insufficient funds")

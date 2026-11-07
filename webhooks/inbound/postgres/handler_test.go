@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/clock"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/inbound"
+	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/migrations"
+	"github.com/ViseonDev/Deltapay/webhooks"
+	"github.com/ViseonDev/Deltapay/webhooks/inbound"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -38,13 +38,13 @@ type fixture struct {
 func setup(t *testing.T, process func(ctx context.Context, tx pgx.Tx, e inbound.Event) error) *fixture {
 	t.Helper()
 	f := &fixture{db: pgtest.New(t)}
-	if _, err := f.db.Exec(context.Background(), `CREATE TABLE gpf_test_effects (event_id text)`); err != nil {
+	if _, err := f.db.Exec(context.Background(), `CREATE TABLE dp_test_effects (event_id text)`); err != nil {
 		t.Fatal(err)
 	}
 	if process == nil {
 		process = func(ctx context.Context, tx pgx.Tx, e inbound.Event) error {
 			f.processed.Add(1)
-			if _, err := tx.Exec(ctx, `INSERT INTO gpf_test_effects VALUES ($1)`, e.ID); err != nil {
+			if _, err := tx.Exec(ctx, `INSERT INTO dp_test_effects VALUES ($1)`, e.ID); err != nil {
 				return err
 			}
 			if f.fail.Load() {
@@ -84,7 +84,7 @@ func (f *fixture) send(t *testing.T, body string, sign bool) int {
 func (f *fixture) effects(t *testing.T) int {
 	t.Helper()
 	var n int
-	if err := f.db.QueryRow(context.Background(), `SELECT count(*) FROM gpf_test_effects`).Scan(&n); err != nil {
+	if err := f.db.QueryRow(context.Background(), `SELECT count(*) FROM dp_test_effects`).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

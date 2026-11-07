@@ -3,7 +3,7 @@
 //
 // A signed request carries a header such as
 //
-//	Gpf-Signature: t=1760000000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
+//	Deltapay-Signature: t=1760000000,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e56ff536d0ce8e108d8bd
 //
 // where v1 is hex(HMAC-SHA256(secret, t + "." + body)). Several v1 values may
 // be present while a secret is being rotated. The timestamp bounds replays.
@@ -18,11 +18,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 )
 
-// Header is the signature header gpf sends.
-const Header = "Gpf-Signature"
+// Header is the signature header deltapay sends.
+const Header = "Deltapay-Signature"
 
 // DefaultTolerance is the accepted clock difference between signer and verifier.
 const DefaultTolerance = 5 * time.Minute

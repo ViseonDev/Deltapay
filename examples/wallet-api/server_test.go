@@ -11,11 +11,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/ViseonDev/GoPaymentFramework/idempotency"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/ledger"
-	ledgerpg "github.com/ViseonDev/GoPaymentFramework/ledger/postgres"
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
+	"github.com/ViseonDev/Deltapay/idempotency"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/ledger"
+	ledgerpg "github.com/ViseonDev/Deltapay/ledger/postgres"
+	"github.com/ViseonDev/Deltapay/migrations"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -108,7 +108,7 @@ func errCode(body map[string]any) string {
 func outboxCount(t *testing.T, db *pgxpool.Pool, topic string) int {
 	t.Helper()
 	var n int
-	if err := db.QueryRow(context.Background(), `SELECT count(*) FROM gpf_outbox WHERE topic = $1`, topic).Scan(&n); err != nil {
+	if err := db.QueryRow(context.Background(), `SELECT count(*) FROM dp_outbox WHERE topic = $1`, topic).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n

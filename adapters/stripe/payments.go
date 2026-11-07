@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/money"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 // paymentIntent is the subset of a Stripe PaymentIntent the adapter reads.

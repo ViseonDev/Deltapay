@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/psp"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks"
+	"github.com/ViseonDev/Deltapay/psp"
+	"github.com/ViseonDev/Deltapay/webhooks"
 )
 
 var whsec = []byte("whsec_test_secret")
@@ -34,7 +34,7 @@ func TestParseWebhook(t *testing.T) {
 			psp.EventPaymentAuthorized, "pi_2", 2000},
 		{`{"id":"evt_3","type":"refund.updated","created":1,"data":{"object":{"id":"re_1","amount":500,"currency":"eur","payment_intent":"pi_1","status":"succeeded"}}}`,
 			psp.EventRefundSucceeded, "pi_1", 500},
-		{`{"id":"evt_4","type":"charge.dispute.closed","created":1,"data":{"object":{"id":"gpf_1","amount":2000,"currency":"eur","payment_intent":"pi_1","status":"lost"}}}`,
+		{`{"id":"evt_4","type":"charge.dispute.closed","created":1,"data":{"object":{"id":"dp_1","amount":2000,"currency":"eur","payment_intent":"pi_1","status":"lost"}}}`,
 			psp.EventDisputeLost, "pi_1", 2000},
 		{`{"id":"evt_5","type":"payment_intent.amount_capturable_updated","created":1,"data":{"object":{"id":"pi_3","amount":1500,"currency":"isk"}}}`,
 			psp.EventPaymentAuthorized, "pi_3", 15},

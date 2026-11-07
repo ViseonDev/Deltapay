@@ -1,10 +1,10 @@
-// Package migrations embeds the SQL schema used by gpf's Postgres stores.
+// Package migrations embeds the SQL schema used by deltapay's Postgres stores.
 //
 // Two ways to use it:
 //
 //  1. Call [Up] at startup. It applies pending files in order inside one
 //     transaction, guarded by an advisory lock, and records versions in
-//     gpf_schema_migrations.
+//     dp_schema_migrations.
 //  2. Copy the files from [FS] into your own migration tool (goose, atlas, ...).
 //
 // Files are forward-only and never edited after a release.
@@ -20,8 +20,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/pg"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -34,8 +34,8 @@ var (
 	ErrFailed      = errs.New("migrations.failed", "migration failed")
 )
 
-// lockKey is the advisory lock that serializes concurrent Up calls ("gpf_migr").
-const lockKey int64 = 0x6770665f6d696772
+// lockKey is the advisory lock that serializes concurrent Up calls ("dp_migr").
+const lockKey int64 = 0x64705f6d69677200
 
 // Migration is one embedded SQL file.
 type Migration struct {
@@ -96,7 +96,7 @@ func Apply(ctx context.Context, db pg.Beginner) ([]int, error) {
 	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock($1)`, lockKey); err != nil {
 		return nil, err
 	}
-	if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS gpf_schema_migrations (
+	if _, err := tx.Exec(ctx, `CREATE TABLE IF NOT EXISTS dp_schema_migrations (
 		version    integer PRIMARY KEY,
 		name       text NOT NULL,
 		applied_at timestamptz NOT NULL DEFAULT now()
@@ -116,7 +116,7 @@ func Apply(ctx context.Context, db pg.Beginner) ([]int, error) {
 		if _, err := tx.Exec(ctx, m.SQL); err != nil {
 			return nil, errs.Wrap(ErrFailed.Code, "apply "+m.Name, err)
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO gpf_schema_migrations (version, name) VALUES ($1, $2)`,
+		if _, err := tx.Exec(ctx, `INSERT INTO dp_schema_migrations (version, name) VALUES ($1, $2)`,
 			m.Version, m.Name); err != nil {
 			return nil, err
 		}
@@ -128,9 +128,9 @@ func Apply(ctx context.Context, db pg.Beginner) ([]int, error) {
 	return applied, nil
 }
 
-// Applied returns the versions recorded in gpf_schema_migrations.
+// Applied returns the versions recorded in dp_schema_migrations.
 func Applied(ctx context.Context, db pg.DBTX) ([]int, error) {
-	rows, err := db.Query(ctx, `SELECT version FROM gpf_schema_migrations ORDER BY version`)
+	rows, err := db.Query(ctx, `SELECT version FROM dp_schema_migrations ORDER BY version`)
 	if err != nil {
 		return nil, err
 	}

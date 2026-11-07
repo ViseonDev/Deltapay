@@ -3,7 +3,7 @@ package ledger
 import (
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/money"
+	"github.com/ViseonDev/Deltapay/money"
 )
 
 // Side is the side of a posting or the normal side of an account.

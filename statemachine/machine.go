@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
+	"github.com/ViseonDev/Deltapay/errs"
 )
 
 // Error codes returned by this package.

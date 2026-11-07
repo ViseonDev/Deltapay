@@ -1,5 +1,5 @@
 -- Customer webhook endpoints and per-endpoint deliveries.
-CREATE TABLE gpf_webhook_endpoints (
+CREATE TABLE dp_webhook_endpoints (
     id         uuid        PRIMARY KEY,
     owner_id   text        NOT NULL,
     url        text        NOT NULL,
@@ -10,11 +10,11 @@ CREATE TABLE gpf_webhook_endpoints (
     updated_at timestamptz NOT NULL
 );
 
-CREATE INDEX gpf_webhook_endpoints_owner_idx ON gpf_webhook_endpoints (owner_id);
+CREATE INDEX dp_webhook_endpoints_owner_idx ON dp_webhook_endpoints (owner_id);
 
-CREATE TABLE gpf_webhook_deliveries (
+CREATE TABLE dp_webhook_deliveries (
     id           uuid        PRIMARY KEY,
-    endpoint_id  uuid        NOT NULL REFERENCES gpf_webhook_endpoints (id),
+    endpoint_id  uuid        NOT NULL REFERENCES dp_webhook_endpoints (id),
     event_id     uuid        NOT NULL,
     topic        text        NOT NULL,
     payload      bytea       NOT NULL,
@@ -27,8 +27,8 @@ CREATE TABLE gpf_webhook_deliveries (
     last_error   text,
     created_at   timestamptz NOT NULL,
     finished_at  timestamptz,
-    CONSTRAINT gpf_webhook_deliveries_endpoint_event_key UNIQUE (endpoint_id, event_id)
+    CONSTRAINT dp_webhook_deliveries_endpoint_event_key UNIQUE (endpoint_id, event_id)
 );
 
-CREATE INDEX gpf_webhook_deliveries_due_idx ON gpf_webhook_deliveries (available_at)
+CREATE INDEX dp_webhook_deliveries_due_idx ON dp_webhook_deliveries (available_at)
     WHERE status IN ('pending', 'in_flight');

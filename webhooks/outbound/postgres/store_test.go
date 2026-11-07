@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ViseonDev/GoPaymentFramework/internal/id"
-	"github.com/ViseonDev/GoPaymentFramework/internal/pgtest"
-	"github.com/ViseonDev/GoPaymentFramework/migrations"
-	"github.com/ViseonDev/GoPaymentFramework/webhooks/outbound"
+	"github.com/ViseonDev/Deltapay/internal/id"
+	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/migrations"
+	"github.com/ViseonDev/Deltapay/webhooks/outbound"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -65,7 +65,7 @@ func TestEnqueueIsIdempotent(t *testing.T) {
 		}
 	}
 	var n int
-	_ = db.QueryRow(ctx, `SELECT count(*) FROM gpf_webhook_deliveries`).Scan(&n)
+	_ = db.QueryRow(ctx, `SELECT count(*) FROM dp_webhook_deliveries`).Scan(&n)
 	if n != 1 {
 		t.Fatalf("%d deliveries, want 1", n)
 	}
@@ -100,7 +100,7 @@ func TestClaimLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	var status string
-	_ = db.QueryRow(ctx, `SELECT status FROM gpf_webhook_deliveries WHERE id = $1`, d.ID).Scan(&status)
+	_ = db.QueryRow(ctx, `SELECT status FROM dp_webhook_deliveries WHERE id = $1`, d.ID).Scan(&status)
 	if status != "delivered" {
 		t.Fatalf("status %q", status)
 	}
@@ -147,7 +147,7 @@ func TestMarkDead(t *testing.T) {
 	}
 	var status string
 	var last *int
-	_ = db.QueryRow(ctx, `SELECT status, last_status FROM gpf_webhook_deliveries WHERE id = $1`, d.ID).Scan(&status, &last)
+	_ = db.QueryRow(ctx, `SELECT status, last_status FROM dp_webhook_deliveries WHERE id = $1`, d.ID).Scan(&status, &last)
 	if status != "dead" || last != nil {
 		t.Fatalf("status %q last %v", status, last)
 	}

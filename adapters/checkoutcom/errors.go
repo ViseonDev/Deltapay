@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/ViseonDev/GoPaymentFramework/errs"
-	"github.com/ViseonDev/GoPaymentFramework/psp"
+	"github.com/ViseonDev/Deltapay/errs"
+	"github.com/ViseonDev/Deltapay/psp"
 )
 
 // mapError maps an HTTP error response.
