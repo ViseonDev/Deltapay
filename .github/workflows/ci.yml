@@ -16,8 +16,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: go vet ./...
-      - run: go test -race -count=1 ./...
+      - run: make vet race
 
   lint:
     runs-on: ubuntu-latest
@@ -29,6 +28,16 @@ jobs:
       - uses: golangci/golangci-lint-action@v8
         with:
           version: v2.3
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.3
+          working-directory: adapters/stripe
+          args: --config ../../.golangci.yml
+      - uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.3
+          working-directory: adapters/checkoutcom
+          args: --config ../../.golangci.yml
 
   fuzz:
     runs-on: ubuntu-latest
