@@ -12,7 +12,7 @@ import (
 func Example() {
 	ctx := context.Background()
 	// In production: stripe.New(...) or checkoutcom.New(...).
-	var provider psp.Provider = psp.WithRetry(psptest.New(nil), psp.RetryPolicy{})
+	provider := psp.WithRetry(psptest.New(nil), psp.RetryPolicy{})
 
 	pay, err := provider.Authorize(ctx, psp.AuthorizeRequest{
 		IdempotencyKey: "order-1001-auth", // derive from your own payment ID
