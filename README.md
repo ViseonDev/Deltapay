@@ -2,7 +2,7 @@
 
 Building blocks for payment and fintech backends in Go.
 
-> Status: v0.4. APIs may still change before v1.0.
+> Status: v0.5. APIs may still change before v1.0.
 
 deltapay is a toolkit, not a service: import only the packages you need.
 
@@ -16,7 +16,7 @@ deltapay is a toolkit, not a service: import only the packages you need.
 | `statemachine` | Payment lifecycle with amount rules | done |
 | `webhooks` | Inbound verification, outbound delivery | done |
 | `psp` | Payment provider interface + adapters | done |
-| `recon` | Reconciliation | planned |
+| `recon` | Reconciliation | done |
 
 ```go
 price := money.New(10000, money.EUR)      // 100.00 EUR
