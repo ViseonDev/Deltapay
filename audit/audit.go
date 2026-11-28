@@ -121,24 +121,30 @@ func HashOf(r Record) []byte {
 // Verify checks that records form an unbroken chain that starts after a
 // record with Seq after and hash prev (0 and Genesis for the whole log).
 func Verify(records []Record, after int64, prev []byte) error {
+	_, _, err := verify(records, after, prev)
+	return err
+}
+
+// verify returns the Seq and Hash of the last record that verified.
+func verify(records []Record, after int64, prev []byte) (int64, []byte, error) {
 	for _, r := range records {
 		switch {
 		case r.Seq != after+1:
-			return ErrChainBroken.With(fmt.Sprintf("record %d follows %d: records missing or reordered", r.Seq, after))
+			return after, prev, ErrChainBroken.With(fmt.Sprintf("record %d follows %d: records missing or reordered", r.Seq, after))
 		case !bytes.Equal(r.PrevHash, prev):
-			return ErrChainBroken.With(fmt.Sprintf("record %d: previous hash does not match record %d", r.Seq, after))
+			return after, prev, ErrChainBroken.With(fmt.Sprintf("record %d: previous hash does not match record %d", r.Seq, after))
 		case !bytes.Equal(r.Hash, HashOf(r)):
-			return ErrChainBroken.With(fmt.Sprintf("record %d: content does not match its hash", r.Seq))
+			return after, prev, ErrChainBroken.With(fmt.Sprintf("record %d: content does not match its hash", r.Seq))
 		}
 		after, prev = r.Seq, r.Hash
 	}
-	return nil
+	return after, prev, nil
 }
 
 // Report is the result of Log.Verify.
 type Report struct {
-	Records int64
-	Head    string // hex hash of the last record: publish it to anchor the log
+	Records int64  // records verified; on failure, the break is right after them
+	Head    string // hex hash of the last verified record: publish it to anchor the log
 }
 
 // Verify walks the whole log in pages of 1000 and checks the chain.
@@ -150,8 +156,9 @@ func (l *Log) Verify(ctx context.Context, db pg.DBTX) (Report, error) {
 		if err != nil {
 			return Report{}, err
 		}
-		if err := Verify(page, after, prev); err != nil {
-			return Report{Records: after, Head: hex.EncodeToString(prev)}, err
+		seq, hash, err := verify(page, after, prev)
+		if err != nil {
+			return Report{Records: seq, Head: hex.EncodeToString(hash)}, err
 		}
 		if len(page) == 0 {
 			return Report{Records: after, Head: hex.EncodeToString(prev)}, nil
