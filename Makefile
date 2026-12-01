@@ -28,3 +28,4 @@ fuzz:
 	go test ./money -run='^$$' -fuzz=FuzzParseRoundTrip -fuzztime=$(FUZZTIME)
 	go test ./webhooks -run='^$$' -fuzz=FuzzParse -fuzztime=$(FUZZTIME)
 	go test ./recon -run='^$$' -fuzz=FuzzParseCSV -fuzztime=$(FUZZTIME)
+	go test ./security/envelope -run='^$$' -fuzz=FuzzOpen -fuzztime=$(FUZZTIME)
