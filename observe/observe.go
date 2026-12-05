@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/ViseonDev/Deltapay/internal/clock"
 )
 
 // Label is a metric or span attribute.
@@ -78,7 +80,8 @@ func Start(ctx context.Context, m Metrics, t Tracer, name string, labels ...Labe
 		t = Nop{}
 	}
 	ctx, span := t.Start(ctx, name, labels...)
-	return ctx, &Timer{m: m, span: span, name: name, start: time.Now(), lbl: labels, now: time.Now}
+	now := clock.System{}.Now
+	return ctx, &Timer{m: m, span: span, name: name, start: now(), lbl: labels, now: now}
 }
 
 // Done records the outcome: "ok" when err is nil, else the given outcome
