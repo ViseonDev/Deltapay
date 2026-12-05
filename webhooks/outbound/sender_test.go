@@ -10,6 +10,7 @@ import (
 
 	"github.com/ViseonDev/Deltapay/internal/backoff"
 	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/observe"
 	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/ViseonDev/Deltapay/webhooks"
 )
@@ -67,8 +68,9 @@ func (m *memStore) SetActive(_ context.Context, _ pg.DBTX, id string, active boo
 
 var t0 = time.Date(2026, 10, 13, 20, 0, 0, 0, time.UTC)
 
-func testSender(store Store) *Sender {
+func testSender(store Store, m observe.Metrics) *Sender {
 	return NewSender(store, nil, SenderConfig{
+		Metrics:     m,
 		Client:      &http.Client{Timeout: 5 * time.Second}, // loopback test servers
 		Clock:       clock.NewFake(t0),
 		MaxAttempts: 3,
@@ -103,7 +105,8 @@ func TestSenderOutcomes(t *testing.T) {
 	}
 	m := newMem(d("ok", "/ok", 1), d("gone", "/gone", 1), d("retry", "/down", 1),
 		d("last", "/down", 3), d("redirect", "/redirect", 1))
-	n, err := testSender(m).ProcessBatch(context.Background())
+	rec := observe.NewRecorder()
+	n, err := testSender(m, rec).ProcessBatch(context.Background())
 	if err != nil || n != 5 {
 		t.Fatalf("ProcessBatch = %d, %v", n, err)
 	}
@@ -111,6 +114,11 @@ func TestSenderOutcomes(t *testing.T) {
 	for id, w := range want {
 		if m.outcome[id] != w {
 			t.Errorf("%s: %s, want %s", id, m.outcome[id], w)
+		}
+	}
+	for outcome, n := range map[string]int64{"delivered": 1, "disabled": 1, "retry": 2, "dead": 1} {
+		if got := rec.Count("webhook_delivery_total", observe.L("outcome", outcome)); got != n {
+			t.Errorf("%s: %d", outcome, got)
 		}
 	}
 	if !m.inactive["ep_gone"] || m.inactive["ep_retry"] {

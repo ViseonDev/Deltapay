@@ -14,6 +14,7 @@ import (
 
 	"github.com/ViseonDev/Deltapay/internal/backoff"
 	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/observe"
 	"github.com/ViseonDev/Deltapay/pg"
 	"github.com/ViseonDev/Deltapay/webhooks"
 )
@@ -40,6 +41,9 @@ type SenderConfig struct {
 	UserAgent    string // default "deltapay-webhooks/1"
 	Clock        clock.Clock
 	Logger       *slog.Logger
+	// Metrics receives webhook_delivery_total{outcome} (delivered, retry,
+	// dead, disabled) and webhook_delivery_seconds. Default observe.Nop.
+	Metrics observe.Metrics
 }
 
 // Sender posts claimed deliveries to their endpoints.
@@ -85,6 +89,9 @@ func NewSender(store Store, db pg.DBTX, cfg SenderConfig) *Sender {
 	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.DiscardHandler)
+	}
+	if cfg.Metrics == nil {
+		cfg.Metrics = observe.Nop{}
 	}
 	return &Sender{store: store, db: db, cfg: cfg}
 }
@@ -146,14 +153,19 @@ func (s *Sender) ProcessBatch(ctx context.Context) (int, error) {
 
 // deliver sends d and records the outcome; the error is a storage failure.
 func (s *Sender) deliver(ctx context.Context, d Delivery) error {
+	started := s.cfg.Clock.Now()
 	status, sendErr := s.send(ctx, d)
+	s.cfg.Metrics.Observe("webhook_delivery_seconds", s.cfg.Clock.Now().Sub(started).Seconds())
 	now := s.cfg.Clock.Now()
+	count := func(outcome string) { s.cfg.Metrics.Add("webhook_delivery_total", 1, observe.L("outcome", outcome)) }
 	log := s.cfg.Logger.With("delivery_id", d.ID, "endpoint_id", d.EndpointID, "event_id", d.EventID, "attempt", d.Attempts)
 	switch {
 	case sendErr == nil && status >= 200 && status < 300:
+		count("delivered")
 		return s.store.MarkDelivered(ctx, s.db, d.ID, now, status)
 	case status == http.StatusGone:
 		// 410: receiver wants us to stop. disable endpoint, keep the delivery row
+		count("disabled")
 		log.WarnContext(ctx, "webhooks: endpoint returned 410, disabling")
 		if err := s.store.SetActive(ctx, s.db, d.EndpointID, false, now); err != nil {
 			return err
@@ -162,10 +174,12 @@ func (s *Sender) deliver(ctx context.Context, d Delivery) error {
 	}
 	reason := describe(status, sendErr)
 	if d.Attempts >= s.cfg.MaxAttempts {
+		count("dead")
 		log.ErrorContext(ctx, "webhooks: delivery dead", "reason", reason)
 		return s.store.MarkDead(ctx, s.db, d.ID, now, status, reason)
 	}
 	next := now.Add(s.cfg.Backoff.Delay(d.Attempts))
+	count("retry")
 	log.InfoContext(ctx, "webhooks: delivery failed, will retry", "reason", reason, "next", next)
 	return s.store.MarkFailed(ctx, s.db, d.ID, next, status, reason)
 }
