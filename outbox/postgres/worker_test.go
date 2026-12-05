@@ -11,6 +11,7 @@ import (
 	"github.com/ViseonDev/Deltapay/internal/backoff"
 	"github.com/ViseonDev/Deltapay/internal/clock"
 	"github.com/ViseonDev/Deltapay/internal/pgtest"
+	"github.com/ViseonDev/Deltapay/observe"
 	"github.com/ViseonDev/Deltapay/outbox"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -61,7 +62,8 @@ func TestWorkerDeadAfterMaxAttempts(t *testing.T) {
 	c := clock.NewFake(t0)
 	in := enqueue(t, db, ev("x", "", ""))
 	pub := outbox.PublisherFunc(func(context.Context, outbox.Event) error { return errors.New("rejected") })
-	w := outbox.NewWorker(New(), db, pub, outbox.WorkerConfig{Clock: c, MaxAttempts: 3})
+	rec := observe.NewRecorder()
+	w := outbox.NewWorker(New(), db, pub, outbox.WorkerConfig{Clock: c, MaxAttempts: 3, Metrics: rec})
 
 	for range 5 {
 		if _, err := w.ProcessBatch(ctx); err != nil {
@@ -71,6 +73,11 @@ func TestWorkerDeadAfterMaxAttempts(t *testing.T) {
 	}
 	if s, attempts := status(t, db, in[0].ID); s != "dead" || attempts != 3 {
 		t.Fatalf("status = %s after %d attempts", s, attempts)
+	}
+	topic := observe.L("topic", in[0].Topic)
+	if rec.Count("outbox_publish_total", topic, observe.L("outcome", "retry")) != 2 ||
+		rec.Count("outbox_publish_total", topic, observe.L("outcome", "dead")) != 1 {
+		t.Fatal("metrics not recorded")
 	}
 }
 

@@ -8,6 +8,7 @@ import (
 
 	"github.com/ViseonDev/Deltapay/internal/backoff"
 	"github.com/ViseonDev/Deltapay/internal/clock"
+	"github.com/ViseonDev/Deltapay/observe"
 	"github.com/ViseonDev/Deltapay/pg"
 )
 
@@ -26,6 +27,9 @@ type WorkerConfig struct {
 	Clock        clock.Clock
 	Logger       *slog.Logger
 	Notifier     Notifier // optional, e.g. postgres.Listener
+	// Metrics receives outbox_publish_total{topic,outcome} with outcome
+	// delivered, retry or dead. Default observe.Nop.
+	Metrics observe.Metrics
 }
 
 // Worker claims events and publishes them.
@@ -61,6 +65,9 @@ func NewWorker(store Store, db pg.DBTX, pub Publisher, cfg WorkerConfig) *Worker
 	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.New(slog.DiscardHandler)
+	}
+	if cfg.Metrics == nil {
+		cfg.Metrics = observe.Nop{}
 	}
 	return &Worker{store: store, db: db, pub: pub, cfg: cfg}
 }
@@ -111,6 +118,7 @@ func (w *Worker) ProcessBatch(ctx context.Context) (int, error) {
 		perr := w.pub.Publish(ctx, e)
 		if perr == nil {
 			delivered = append(delivered, e.ID)
+			w.cfg.Metrics.Add("outbox_publish_total", 1, observe.L("topic", e.Topic), observe.L("outcome", "delivered"))
 			continue
 		}
 		if err := w.fail(ctx, e, perr); err != nil {
@@ -127,10 +135,12 @@ func (w *Worker) fail(ctx context.Context, e Event, perr error) error {
 	log := w.cfg.Logger.With("event_id", e.ID, "topic", e.Topic, "attempt", e.Attempts)
 	now := w.cfg.Clock.Now()
 	if e.Attempts >= w.cfg.MaxAttempts {
+		w.cfg.Metrics.Add("outbox_publish_total", 1, observe.L("topic", e.Topic), observe.L("outcome", "dead"))
 		log.ErrorContext(ctx, "outbox: event dead", "err", perr)
 		return w.store.MarkDead(ctx, w.db, e.ID, now, perr.Error())
 	}
 	next := now.Add(w.cfg.Backoff.Delay(e.Attempts))
+	w.cfg.Metrics.Add("outbox_publish_total", 1, observe.L("topic", e.Topic), observe.L("outcome", "retry"))
 	log.WarnContext(ctx, "outbox: publish failed, will retry", "err", perr, "next", next)
 	return w.store.MarkFailed(ctx, w.db, e.ID, next, perr.Error())
 }
