@@ -2,25 +2,38 @@
 
 Building blocks for payment and fintech backends in Go.
 
-> Status: v0.5. APIs may still change before v1.0.
+> Status: v1.0. The public API follows semantic versioning from here on.
 
-deltapay is a toolkit, not a service: import only the packages you need.
+deltapay is a toolkit, not a service: import only the packages you need. Everything that writes takes your transaction, so a ledger posting, its idempotency record, its outbox event and its audit record commit together or not at all.
 
-| Package | Purpose | Status |
-|---|---|---|
-| `money` | Exact amounts (int64 minor units), split, allocate | done |
-| `errs` | Typed errors with stable codes | done |
-| `idempotency` | Idempotency keys for write APIs | done |
-| `outbox` | Transactional outbox, at-least-once delivery | done |
-| `ledger` | Double-entry ledger, wallets, reversals | done |
-| `statemachine` | Payment lifecycle with amount rules | done |
-| `webhooks` | Inbound verification, outbound delivery | done |
-| `psp` | Payment provider interface + adapters | done |
-| `recon` | Reconciliation | done |
+| Package | Purpose |
+|---|---|
+| `money` | Exact amounts (int64 minor units), split, allocate, parse |
+| `errs` | Typed errors with stable codes |
+| `pg`, `migrations` | Postgres contract (`DBTX`), retrying transactions, embedded migrations |
+| `idempotency` | Idempotency keys for write APIs, HTTP middleware |
+| `outbox` | Transactional outbox, ordered at-least-once delivery |
+| `ledger` | Double-entry ledger, wallets, reversals, invariant checker |
+| `statemachine` | Payment lifecycle with amount rules |
+| `webhooks` | Signed inbound verification and outbound delivery with SSRF guard |
+| `psp` | Payment provider interface, fake provider, conformance suite |
+| `adapters/stripe`, `adapters/checkoutcom` | Provider adapters, each its own module |
+| `recon` | Reconciliation of settlement reports against your books |
+| `audit` | Hash-chained, append-only audit log |
+| `security/pan`, `security/envelope`, `security/tokenize` | Card number handling, envelope encryption, card vault |
+| `observe` | Metrics and tracing hooks |
 
 ```go
 price := money.New(10000, money.EUR)      // 100.00 EUR
 parts, _ := price.Split(3)                // 33.34, 33.33, 33.33
+```
+
+Start with the package examples (`go doc`) and the runnable demo in [examples/wallet-api](examples/wallet-api).
+
+Requirements: Go 1.26, PostgreSQL 15 or later (CI runs 17). Tests need Docker (or `DELTAPAY_TEST_DATABASE_URL`).
+
+```bash
+make vet race lint
 ```
 
 License: Apache 2.0
