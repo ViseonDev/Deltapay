@@ -27,15 +27,15 @@ jobs:
           go-version-file: go.mod
       - uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.3
+          version: v2.12
       - uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.3
+          version: v2.12
           working-directory: adapters/stripe
           args: --config ../../.golangci.yml
       - uses: golangci/golangci-lint-action@v8
         with:
-          version: v2.3
+          version: v2.12
           working-directory: adapters/checkoutcom
           args: --config ../../.golangci.yml
 
